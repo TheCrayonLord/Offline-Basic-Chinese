@@ -10,3 +10,19 @@ export interface Word {
   tags: Tag[];
   stall?: { icon: string; measure: Measure; price: number }; // icon = key into src/art food art (Task 11), ascii e.g. 'noodles'; price in whole 块, 1..20
 }
+
+export type Level = 0 | 1 | 2 | 3 | 4 | 5;
+
+export interface WordState { level: Level; seen: number; lastSeen: number; due: number; taught: boolean }
+
+export interface Save {
+  version: 1;
+  words: Record<string, WordState>;      // absent = never met
+  openSets: number[]; earlyWords: string[];
+  streak: { count: number; lastDay: string };   // lastDay 'YYYY-MM-DD' local, '' if never
+  coins: number;
+  stall: { day: number; menu: string[]; upgrades: { patience: number; tray: number }; rushBest: number };
+  journey: { stage: number; stars: number[] };  // stage = highest unlocked, 1-based
+  fallingBest: number;
+  settings: { sound: boolean; pinyin: 'always' | 'mistake' | 'never' };
+}
