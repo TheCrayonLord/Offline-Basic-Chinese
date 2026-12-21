@@ -33,19 +33,18 @@ test('word count counts met words', async ({ page }) => {
   await expect(page.getByTestId('word-count')).toHaveText(new RegExp(`2\\s*/\\s*${WORDS.length}`));
 });
 
-test('unregistered games show coming soon and are disabled; falling and stall are playable', async ({ page }) => {
+test('all three games are playable and none is coming soon', async ({ page }) => {
   await page.goto('/language-practice/');
-  const journey = page.locator('[data-game=journey]');
-  await expect(journey).toBeDisabled();
-  await expect(journey).toContainText('Coming soon');
-  const falling = page.locator('[data-game=falling]');
-  await expect(falling).toBeEnabled();
-  await expect(falling).not.toContainText('Coming soon');
-  await expect(falling).toContainText('Best 0');
-  const stall = page.locator('[data-game=stall]');
-  await expect(stall).toBeEnabled();
-  await expect(stall).not.toContainText('Coming soon');
-  await expect(stall).toContainText('Day 1');
+  for (const game of ['falling', 'stall', 'journey']) {
+    const card = page.locator(`[data-game=${game}]`);
+    await expect(card).toBeEnabled();
+    await expect(card).not.toContainText('Coming soon');
+  }
+  await expect(page.locator('[data-game=falling]')).toContainText('Best 0');
+  await expect(page.locator('[data-game=stall]')).toContainText('Day 1');
+  await expect(page.locator('[data-game=journey]')).toContainText('Stage 1 of 12');
+  await page.locator('[data-game=journey]').click();
+  await expect(page.getByTestId('journey-screen')).toBeVisible();
 });
 
 test('settings persist across reload', async ({ page }) => {
