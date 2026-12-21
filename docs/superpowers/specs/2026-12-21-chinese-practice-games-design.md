@@ -39,7 +39,6 @@ progress record.
 - No Mac is available, so no native app. Built here on Linux.
 - iPhone Safari, installed to the Home Screen.
 - Audio must work offline with no bundled recordings.
-- The repository is private.
 
 ## Approaches
 
@@ -75,10 +74,16 @@ The owner chose to have all three in one app with a menu.
 ## Calls made by the designer (owner has seen 1–4 in conversation, not objected)
 
 1. Home Screen web app rather than native.
-2. Level: true beginner. Content is about 150 words, simplified, with
-   pinyin (tone marks) and English: mostly HSK 1, plus roughly 25 everyday
-   food and stall words outside it (面, 碗, 饺子, 包子 and similar) so the
-   stall has a real menu. HSK 1 is a guide, not a strict rule.
+2. Level (owner's answer): some familiarity with Mandarin, Duolingo
+   score about 14, i.e. knows common greetings, numbers, family and food
+   words but is still a beginner. Content (owner asked for more words):
+   about 300 words, simplified, with pinyin (tone marks) and English:
+   all of HSK 1, about 120 of the most useful HSK 2 words, and roughly 30
+   everyday food and stall words (面, 碗, 饺子, 包子 and similar).
+   Because the owner already knows some words, the first three sets are
+   open from the start, and a word answered correctly the first time it
+   is ever met skips the taught introduction and starts at strength 3,
+   so known words get out of the way quickly.
 3. Audio: the phone's built-in Chinese voice (Web Speech synthesis,
    `zh-CN`). Cannot be tested here; needs a check on the real phone.
    Sound is the intended way to play, but silent play (muted, or no
@@ -101,15 +106,17 @@ The owner chose to have all three in one app with a menu.
 **Words.** A single data file. Each word: id, characters, pinyin, English,
 tags (theme such as food/number/family/time/place/verb), and optional
 stall data (emoji icon, measure word, price) for items that can be
-ordered. Words are grouped into 8 themed sets of about 19, matching the
-8 Journey stages; the first set is open from the start.
+ordered. Words are grouped into 12 themed sets of about 25, matching the
+12 Journey stages; the first three sets are open from the start.
 
 **Unlocking and first meeting.** The core is the only authority on which
 words are in play. Two things open words: passing a Journey gatekeeper
 opens the next whole set, and buying a stall menu item opens that one
-word early. From the open words, the core introduces at most four new
-ones per session. A word is never tested cold. Its first appearance in
-any game is a taught one, inside the game rather than on a card: the
+word early. From the open words, the core introduces at most six new
+ones per session. In the first three sets a new word is met untaught
+once, as a check: right means it is treated as known; wrong means it is
+taught next time. Beyond those sets a word is never tested cold. A
+taught first appearance is inside the game rather than on a card: the
 character appears with its meaning or icon and is spoken, and the player
 makes the obvious move (in Falling, the new character falls slowly,
 labelled, as the only match; at the stall, the new menu button pulses
@@ -121,7 +128,7 @@ enter normal play.
 A correct use raises the level and pushes the due date out (minutes →
 1 day → 3 → 7 → 21 days); a miss drops it two levels and makes it due
 now. Each game asks the core "give me N words to use", and gets a mix of
-due words, weak words and at most four new ones per session. Stored in
+due words, weak words and at most six new ones per session. Stored in
 localStorage under one versioned key. Also stored: streak (days played),
 coins and stall upgrades, journey position, high scores, settings.
 
@@ -147,9 +154,9 @@ show pinyin (always / on mistake / never; default on mistake), reset.
 │ └──────────────────┘ │
 │ ┌──────────────────┐ │
 │ │ 🗺 Journey       │ │
-│ │ Stage 2 of 8     │ │
+│ │ Stage 2 of 12    │ │
 │ └──────────────────┘ │
-│   Words 34/150   ⚙   │
+│   Words 34/300   ⚙   │
 └──────────────────────┘
 ```
 
@@ -192,7 +199,7 @@ You run a street stall, one day at a time. A day is 6–10 customers.
 
 ## Game 3: Journey
 
-A path of 8 stages from village to city, each stage 5 encounters and a
+A path of 12 stages from village to city, each stage 5 encounters and a
 gatekeeper. To avoid being flashcards in costume, each encounter type is
 a different kind of task with a different input:
 
@@ -209,25 +216,29 @@ a different kind of task with a different input:
 
 You have three hearts per stage. Running out restarts the stage, not the
 journey. Finished stages can be replayed for stars (0–3 by hearts left).
-Stage themes follow the word sets (home, food, numbers and money, family,
-time, places, actions, city).
+Stage themes follow the word sets (greetings and home, food and drink,
+numbers and money, family and people, time and dates, places and
+directions, everyday verbs, describing things, shopping, weather and
+body, school and work, city and travel).
 
 ## Left to the builder
 
-- Exact word list and set order (about 150, with enough food, number
-  and measure words in the first two sets for the stall).
+- Exact word list and set order (about 300, with enough food, number
+  and measure words in the first three sets for the stall).
 - Visual style, colours, animation, sound effects (synthesised, not
   files). Aim: warm, clean, readable characters at large size.
 - Exact timings, speeds, prices and scoring numbers; tune by playing.
 - File layout and internal interfaces.
 - Icon and splash image.
 
-## Open for the owner
+## Hosting (owner's decision)
 
-- Where it is hosted so the phone can load it the first time. The repo is
-  private; GitHub Pages on a private repo needs a paid GitHub plan.
-  Options: make the repo public and use Pages, or use another free static
-  host (Cloudflare Pages, Netlify) connected to the private repo.
+The repository is made public and the app is served by GitHub Pages at
+`https://thecrayonlord.github.io/language-practice/`, deployed by a
+GitHub Actions workflow on push to `main`. The base path is
+`/language-practice/` for the build, service worker scope and manifest.
+This address is permanent: progress and the Home Screen install are tied
+to it.
 
 ## Success
 
@@ -235,4 +246,4 @@ time, places, actions, city).
   games play, and Chinese audio speaks.
 - Progress survives closing and reopening the app.
 - After a week of short daily sessions a beginner recognises, by sight
-  and by ear, about 25 words.
+  and by ear, about 40 words they did not know before.
