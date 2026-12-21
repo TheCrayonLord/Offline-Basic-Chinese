@@ -209,3 +209,42 @@ test('a hidden page pauses the gate timer', async ({ page }) => {
   await expect(page.getByTestId('paused')).toHaveCount(0);
   await expect(page.locator('[data-testid=encounter][data-ready=true]')).toBeVisible();
 });
+
+test('the swap bubble asks for the thing or for its meaning, as the encounter says', async ({ page }) => {
+  const save = newSave();
+  save.journey = { stage: 3, stars: [3, 3] };
+  await seed(page, save);
+  const asks: string[] = [];
+  for (const n of [1, 2]) {
+    await openMap(page);
+    await page.locator(`[data-stage="${n}"]`).click();
+    await playStage(page, 'correctChoice', async () => {
+      const enc = await hook<any>(page, 'encounter');
+      if (enc.type !== 'swap') return;
+      asks.push(enc.ask);
+      const want = enc.want.hanzi;
+      await expect(page.locator('.jr-swap .jr-bubble-hanzi'))
+        .toHaveText(enc.ask === 'want' ? `我要${want}` : `“${want}”是什么意思？`);
+    });
+    await page.getByTestId('summary-menu').click();
+  }
+  expect(asks.length).toBeGreaterThanOrEqual(2);
+  expect(asks).toContain('meaning');
+});
+
+test('in mistake mode no choice shows pinyin before answering, even after a miss', async ({ page }) => {
+  await page.goto('/language-practice/?test=1');
+  await openMap(page);
+  await page.locator('[data-stage="1"]').click();
+  let first = true;
+  const ready = page.locator('[data-testid=summary], [data-testid=encounter][data-ready=true]').first();
+  for (let i = 0; i < 60; i++) {
+    await expect(ready).toBeVisible({ timeout: 10_000 });
+    if (await page.getByTestId('summary').count()) break;
+    expect(await page.locator('[data-choice] .pinyin').count()).toBe(0);
+    const pick = first ? 'wrongChoice' : 'correctChoice';
+    first = false;
+    await page.locator(`[data-choice="${await hook<string | number>(page, pick)}"]`).click();
+  }
+  await expect(page.getByTestId('summary')).toBeVisible();
+});

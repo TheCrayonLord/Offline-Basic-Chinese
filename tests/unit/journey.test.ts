@@ -76,6 +76,25 @@ describe('buildStage', () => {
     }
   });
 
+  test('swap asks for the thing only when it can be handed over; otherwise asks its meaning', () => {
+    const thing = (w: Word) => (!!w.stall || w.tags.some(t => ['food', 'drink', 'shopping'].includes(t)))
+      && !w.tags.some(t => ['verb', 'adjective', 'measure', 'number'].includes(t));
+    const asks = new Set<string>();
+    for (const seed of SEEDS) {
+      for (const set of [2, 3, 7, 9]) {
+        const words = WORDS.filter(w => w.set === set).slice(seed % 5, seed % 5 + 8);
+        const enc = buildStage(stage(set), makeDeps({ words, seed }));
+        const all = enc.flatMap(e => e.type === 'gate' ? [e, ...e.rounds] : [e]);
+        for (const e of all) {
+          if (e.type !== 'swap') continue;
+          asks.add(e.ask);
+          expect(e.ask).toBe(thing(e.want) ? 'want' : 'meaning');
+        }
+      }
+    }
+    expect([...asks].sort()).toEqual(['meaning', 'want']);
+  });
+
   test('empty picks give an empty stage', () => {
     expect(buildStage(stage(1), makeDeps({ words: [] }))).toEqual([]);
   });

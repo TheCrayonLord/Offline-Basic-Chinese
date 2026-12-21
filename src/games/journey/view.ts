@@ -240,6 +240,7 @@ function playStage(root: HTMLElement, app: App, def: StageDef, toMap: () => void
     scene: def.scene,
     listening: deps.listening,
     pinyin: w => pinyinMode === 'always' || (pinyinMode === 'mistake' && missed.has(w.id)),
+    choicePinyin: pinyinMode === 'always',
     say: w => say(w.hanzi, app.save),
     choose: c => choose(c),
     ok: () => gotIt(),
@@ -272,7 +273,10 @@ function playStage(root: HTMLElement, app: App, def: StageDef, toMap: () => void
     if (target?.type === 'gift') say(target.word.hanzi, app.save);
     else if (target?.type === 'eavesdrop' && !target.silent) say(target.word.hanzi, app.save);
     else if (target?.type === 'toneBridge') say(target.steps[step].word.hanzi, app.save);
-    if (enc.type === 'gate') startTimer(enc.msPerRound);
+    if (enc.type === 'gate') {
+      startTimer(enc.msPerRound);
+      if (document.visibilityState === 'hidden') pause();   // the page was hidden during the feedback before this round
+    }
   }
 
   function lock(): void {

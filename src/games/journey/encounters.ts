@@ -12,7 +12,8 @@ export type Encounter =
   | { type: 'signpost'; goal: Word; signs: Word[]; inGate?: boolean }
   | { type: 'eavesdrop'; word: Word; options: Word[]; silent: boolean; inGate?: boolean }
   | { type: 'toneBridge'; steps: { word: Word; planks: string[]; answer: number }[] }
-  | { type: 'swap'; want: Word; pack: Word[]; inGate?: boolean }
+  /** `ask`: 'want' when the word is a thing you can hand over (我要…), else 'meaning' (“…”是什么意思？). */
+  | { type: 'swap'; want: Word; pack: Word[]; ask: 'want' | 'meaning'; inGate?: boolean }
   | { type: 'gate'; rounds: Encounter[]; msPerRound: number };
 
 export interface JourneyDeps {
@@ -46,12 +47,20 @@ function choicesFor(answerWord: Word, deps: JourneyDeps): Word[] {
   return shuffle(out, deps.rng);
 }
 
+const THING_TAGS = ['food', 'drink', 'shopping'];
+const NOT_THING_TAGS = ['verb', 'adjective', 'measure', 'number'];
+
+/** A word for something you could hand to someone: stall food, or tagged food, drink or shopping, and not a verb, adjective, measure or number. */
+export function canHandOver(w: Word): boolean {
+  return (!!w.stall || w.tags.some(t => THING_TAGS.includes(t))) && !w.tags.some(t => NOT_THING_TAGS.includes(t));
+}
+
 function basic(kind: Basic, word: Word, deps: JourneyDeps, inGate: boolean): Encounter {
   const extra = inGate ? { inGate: true } : {};
   const list = choicesFor(word, deps);
   if (kind === 'signpost') return { type: 'signpost', goal: word, signs: list, ...extra };
   if (kind === 'eavesdrop') return { type: 'eavesdrop', word, options: list, silent: !deps.listening, ...extra };
-  return { type: 'swap', want: word, pack: list, ...extra };
+  return { type: 'swap', want: word, pack: list, ask: canHandOver(word) ? 'want' : 'meaning', ...extra };
 }
 
 function toneBridge(singles: Word[], rng: Rng): Encounter {

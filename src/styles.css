@@ -852,6 +852,8 @@ button { font: inherit; color: inherit; }
   transform: rotate(45deg) skew(10deg, 10deg);
 }
 .jr-bubble-hanzi { font-size: 34px; font-weight: 700; overflow-wrap: anywhere; }
+.jr-bubble-hanzi.is-ask { font-size: 24px; line-height: 1.25; }
+.jr-line { display: block; white-space: nowrap; }
 .jr-bubble-en { font-size: 13px; font-weight: 800; color: var(--ink-soft); }
 .jr-hear { padding: 6px 18px 6px 10px; font-size: 17px; }
 .btn-icon.jr-listen { width: 60px; height: 60px; background: var(--jade); }
@@ -972,6 +974,7 @@ button { font: inherit; color: inherit; }
 .jr-timer-fill[data-level="out"] { background: var(--red); }
 .jr-gate-prompt { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .jr-gate-hanzi { font-size: 40px; font-weight: 800; }
+.jr-gate-hanzi.is-ask { font-size: 30px; }
 .jr-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .jr-hanzi-choice { min-height: 72px; }
 .jr-hanzi-choice .hanzi { font-size: 28px; }

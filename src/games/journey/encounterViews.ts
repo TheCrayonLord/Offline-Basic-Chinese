@@ -11,8 +11,10 @@ import type { Encounter } from './encounters';
 export interface View {
   scene: string;
   listening: boolean;
-  /** Whether to show this word's pinyin before any answer (settings and earlier mistakes). */
+  /** Whether a prompt shows this word's pinyin (settings, and earlier mistakes in 'mistake' mode). */
   pinyin(w: Word): boolean;
+  /** Whether answer choices show pinyin before answering: only with settings.pinyin 'always', so a hint never singles one out. */
+  choicePinyin: boolean;
   say(w: Word): void;
   choose(choice: string | number): void;
   ok(): void;
@@ -65,7 +67,7 @@ function meaningCard(w: Word, v: View, cls: string): HTMLElement {
 /** A hanzi choice button (gate signpost rounds). */
 function hanziChoice(w: Word, v: View): HTMLElement {
   return tap(h('button', { class: 'choice jr-hanzi-choice', 'data-choice': w.id },
-    hanziText(w), ...(v.pinyin(w) ? [pinyinText(w)] : [])), v, w.id);
+    hanziText(w), ...(v.choicePinyin ? [pinyinText(w)] : [])), v, w.id);
 }
 
 function bubble(...kids: Node[]): HTMLElement {
@@ -87,10 +89,10 @@ export function signpostView(enc: Of<'signpost'>, v: View): HTMLElement {
     const dir = i % 2 === 0 ? 'right' : 'left';
     return tap(h('button', { class: `jr-sign jr-sign-${dir}`, 'data-choice': w.id, 'aria-label': w.hanzi },
       svg(signBoardArt(dir, ['#fff8ee', '#f8e6b8', '#d3e8df'][i % 3]), 'art-wrap jr-sign-board'),
-      h('span', { class: 'jr-sign-text' }, hanziText(w), ...(v.pinyin(w) ? [pinyinText(w)] : []))), v, w.id);
+      h('span', { class: 'jr-sign-text' }, hanziText(w), ...(v.choicePinyin ? [pinyinText(w)] : []))), v, w.id);
   });
   return shell('signpost',
-    goalCard('You want to go to', enc.goal),
+    goalCard('Find the sign that says', enc.goal),
     scene(v, 'jr-scene-tall',
       svg(signpostArt(250), 'art-wrap jr-post'),
       h('div', { class: 'jr-signs' }, ...boards)));
@@ -134,15 +136,26 @@ export function toneBridgeView(enc: Of<'toneBridge'>, step: number, v: View): HT
 
 // ---------- swap ----------
 
-export function swapView(enc: Of<'swap'>, v: View): HTMLElement {
+/** What the traveller (or guard) says for a swap: "I want …" for a thing, otherwise "What does “…” mean?". */
+function swapLine(enc: Of<'swap'>, v: View, cls: string): Node[] {
   const w = enc.want;
+  const want = enc.ask === 'want';
+  return [want
+    ? h('span', { class: `hanzi ${cls}`, lang: 'zh-CN' }, `我要${w.hanzi}`)
+    : h('span', { class: `hanzi ${cls} is-ask`, lang: 'zh-CN' },
+      h('span', { class: 'jr-line' }, `“${w.hanzi}”`), h('span', { class: 'jr-line' }, '是什么意思？')),
+    ...(v.pinyin(w) ? [h('span', { class: 'pinyin' }, want ? `wǒ yào ${w.pinyin}` : `${w.pinyin} shì shén me yì si?`)] : [])];
+}
+
+export function swapView(enc: Of<'swap'>, v: View): HTMLElement {
   return shell('swap',
     scene(v, '',
       h('div', { class: 'jr-figures' },
         svg(travellerArt(108), 'art-wrap jr-figure'),
-        bubble(h('span', { class: 'hanzi jr-bubble-hanzi', lang: 'zh-CN' }, `我要${w.hanzi}`),
-          ...(v.pinyin(w) ? [h('span', { class: 'pinyin' }, `wǒ yào ${w.pinyin}`)] : [])))),
-    h('p', { class: 'jr-ask' }, 'A traveller wants to swap. What do they want from your pack?'),
+        bubble(...swapLine(enc, v, 'jr-bubble-hanzi')))),
+    h('p', { class: 'jr-ask' }, enc.ask === 'want'
+      ? 'A traveller wants to swap. What do they want from your pack?'
+      : 'A traveller asks what this means. Hand them the right card.'),
     h('div', { class: 'jr-pack' }, ...enc.pack.map(o => meaningCard(o, v, 'jr-card-item'))));
 }
 
@@ -182,9 +195,8 @@ function gateRound(r: Encounter, v: View): Node[] {
       prompt, h('div', { class: 'jr-row3' }, ...r.options.map(o => meaningCard(o, v, 'jr-card-small')))];
   }
   if (r.type === 'swap') {
-    return [h('p', { class: 'jr-ask' }, 'The guard wants a toll:'),
-      h('div', { class: 'jr-gate-prompt' }, h('span', { class: 'hanzi jr-gate-hanzi', lang: 'zh-CN' }, `我要${r.want.hanzi}`),
-        ...(v.pinyin(r.want) ? [h('span', { class: 'pinyin' }, `wǒ yào ${r.want.pinyin}`)] : [])),
+    return [h('p', { class: 'jr-ask' }, r.ask === 'want' ? 'The guard wants a toll:' : 'The guard asks:'),
+      h('div', { class: 'jr-gate-prompt' }, ...swapLine(r, v, 'jr-gate-hanzi')),
       h('div', { class: 'jr-row3' }, ...r.pack.map(o => meaningCard(o, v, 'jr-card-small')))];
   }
   return [];
