@@ -1,0 +1,61 @@
+import { art, type UiArt } from '../art/ui';
+import { WORDS } from '../core/words';
+import type { Save } from '../core/types';
+import { hasScreen, type Screen, type ScreenName } from './router';
+import { h, svg } from './dom';
+
+interface GameCard {
+  game: Extract<ScreenName, 'falling' | 'stall' | 'journey'>;
+  title: string; hanzi: string; pic: UiArt;
+  status(save: Save): string;
+}
+
+// Order follows the menu sketch in the spec.
+const GAMES: GameCard[] = [
+  { game: 'stall', title: 'Noodle Stall', hanzi: '面摊', pic: 'cardStall',
+    status: s => `Day ${s.stall.day} · ¥${s.coins}` },
+  { game: 'falling', title: 'Falling Characters', hanzi: '字雨', pic: 'cardFalling',
+    status: s => `Best ${s.fallingBest.toLocaleString('en-US')}` },
+  { game: 'journey', title: 'Journey', hanzi: '旅程', pic: 'cardJourney',
+    status: s => `Stage ${s.journey.stage} of 12` },
+];
+
+export const menuScreen: Screen = (root, app) => {
+  const { save } = app;
+  const met = Object.keys(save.words).length;
+
+  const streak = h('div', { class: 'chip chip-streak', 'data-testid': 'streak', 'aria-label': `${save.streak.count} day streak` },
+    svg(art('flame', 26)), h('span', {}, String(save.streak.count)));
+
+  const head = h('header', { class: 'menu-head' },
+    h('div', { class: 'menu-brand' },
+      h('h1', { class: 'menu-title', lang: 'zh-CN' }, '学中文'),
+      h('p', { class: 'menu-sub' }, 'xué zhōngwén · street-market Mandarin')),
+    streak);
+
+  const cards = GAMES.map(g => {
+    const ready = hasScreen(g.game);
+    const card = h('button', { class: `game-card game-card-${g.game}`, 'data-game': g.game, disabled: !ready },
+      svg(art(g.pic, 112), 'game-card-art'),
+      h('span', { class: 'game-card-text' },
+        h('span', { class: 'game-card-hanzi', lang: 'zh-CN' }, g.hanzi),
+        h('span', { class: 'game-card-title' }, g.title),
+        h('span', { class: 'game-card-status' }, ready ? g.status(save) : 'Coming soon')));
+    if (ready) card.addEventListener('click', () => app.go(g.game));
+    return card;
+  });
+
+  const wordsBtn = h('button', { class: 'btn btn-paper menu-words', 'data-testid': 'open-words' },
+    svg(art('words', 30)),
+    h('span', {}, 'Words '),
+    h('span', { class: 'menu-count', 'data-testid': 'word-count' }, `${met} / ${WORDS.length}`));
+  wordsBtn.addEventListener('click', () => app.go('words'));
+
+  const gear = h('button', { class: 'btn-icon btn-icon-paper', 'data-testid': 'open-settings', 'aria-label': 'Settings' }, svg(art('gear', 32)));
+  gear.addEventListener('click', () => app.go('settings'));
+
+  root.append(h('main', { class: 'screen screen-menu', 'data-testid': 'menu-screen' },
+    head,
+    h('nav', { class: 'game-list', 'aria-label': 'Games' }, ...cards),
+    h('footer', { class: 'menu-foot' }, wordsBtn, gear)));
+};
