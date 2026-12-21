@@ -2,7 +2,7 @@ import { art } from '../../art/ui';
 import { customerArt, foodArt, type Mood } from '../../art/food';
 import { awningArt, clockArt, noteArt } from '../../art/stall';
 import { listening, say, sfx } from '../../core/audio';
-import { numToHanzi } from '../../core/hanzi';
+import { numToHanzi, quantity } from '../../core/hanzi';
 import { markTaught, record } from '../../core/progress';
 import type { Word } from '../../core/types';
 import { WORD_BY_ID, WORDS } from '../../core/words';
@@ -14,7 +14,8 @@ import {
   type DayConfig, type DayEvent, type DayState,
 } from './day';
 import { changeChoices, type CustomerKind, type Order } from './orders';
-import { consumeIntroduced } from './shop';
+import { missedIds, recordable } from './recording';
+import { consumeIntroduction } from './shop';
 import { showShop } from './shopView';
 
 /** How long a served or departing customer stays in view before the logic moves on. */
@@ -105,7 +106,6 @@ function playDay(root: HTMLElement, app: App, rush: boolean, forced: CustomerKin
   const cfg: DayConfig = configFor(app.save, rush);
   if (forced) cfg.forceKind = forced;
   let state = startDay(cfg, app.rng);
-  app.update(s => consumeIntroduced(s, cfg));
 
   const day = app.save.stall.day;
   const pinyinMode = app.save.settings.pinyin;
@@ -123,6 +123,7 @@ function playDay(root: HTMLElement, app: App, rush: boolean, forced: CustomerKin
   let newWord: string | null = null;         // the word being introduced by the current customer
   let pendingIntro: string[] = rush ? [] : [...(cfg.introduce ?? [])];
   let choices: { order: Order; amounts: number[] } | null = null;
+  let penalised = false;                     // the current customer already recorded a miss
 
   // ---------- DOM ----------
   const pauseBtn = h('button', { class: 'btn-icon btn-icon-paper', 'data-testid': 'pause', 'aria-label': 'Pause' }, svg(art('pause', 28)));
@@ -155,7 +156,6 @@ function playDay(root: HTMLElement, app: App, rush: boolean, forced: CustomerKin
   const word = (id: string): Word | undefined => WORD_BY_ID[id];
   const showsPinyin = () => pinyinMode === 'always' || (pinyinMode === 'mistake' && state.showPinyin);
   const showsArt = (id: string) => !strong.has(id) || id === newWord;
-  const itemWords = (o: Order | null) => (o ? o.lines.map(l => l.wordId) : []);
 
   function itemFace(id: string, artSize: number): Node[] {
     const w = word(id);
@@ -209,7 +209,7 @@ function playDay(root: HTMLElement, app: App, rush: boolean, forced: CustomerKin
       if (changed('controls', key)) renderControls();
     }
     serveBtn.hidden = active !== 'order' && active !== 'wait';
-    serveBtn.disabled = state.phase !== 'order' && state.phase !== 'wait';
+    serveBtn.disabled = (state.phase !== 'order' && state.phase !== 'wait') || (state.phase === 'order' && state.tray.length === 0);
   }
 
   function renderBubble(o: Order | null, pin: boolean): void {
@@ -275,7 +275,7 @@ function playDay(root: HTMLElement, app: App, rush: boolean, forced: CustomerKin
             h('span', { class: 'stall-ask' }, h('span', { lang: 'zh-CN' }, '找钱'), ' · give change'))),
         h('div', { class: 'stall-choices' }, ...choices.amounts.map(n => {
           const b = h('button', { class: 'choice stall-choice', 'data-change': String(n), 'aria-label': `${n} kuai` },
-            h('span', { class: 'hanzi', lang: 'zh-CN' }, `${numToHanzi(n)}块`),
+            h('span', { class: 'hanzi', lang: 'zh-CN' }, quantity(n, '块')),
             ...(pin ? [h('span', { class: 'pinyin' }, String(n))] : []));
           b.addEventListener('click', () => act(() => giveChange(state, n, cfg, app.rng)));
           return b;
@@ -324,14 +324,18 @@ function playDay(root: HTMLElement, app: App, rush: boolean, forced: CustomerKin
   function handle(e: DayEvent, prev: DayState): void {
     const now = app.now();
     if (e.type === 'served') {
-      if (e.firstTry) app.update(s => e.wordIds.reduce((acc, id) => record(acc, id, true, now), s));
+      if (e.firstTry) app.update(s => recordable(s, e.wordIds).reduce((acc, id) => record(acc, id, true, now), s));
       app.update(s => ({ ...s, coins: s.coins + e.pay }));
       sfx('coin', app.save);
       react({ mood: 'happy', pay: e.pay });
     } else if (e.type === 'retry' || e.type === 'left') {
-      const ids = itemWords(prev.order);
-      ids.forEach(id => missed.add(id));
-      app.update(s => ids.reduce((acc, id) => record(acc, id, false, now), s));
+      // one miss per customer, recorded against what was wrong (food on the tray, change, or the clock)
+      if (!penalised) {
+        penalised = true;
+        const ids = recordable(app.save, missedIds(prev));
+        ids.forEach(id => missed.add(id));
+        app.update(s => ids.reduce((acc, id) => record(acc, id, false, now), s));
+      }
       sfx('wrong', app.save);
       if (e.type === 'left') react({ mood: 'gone' });
       else {
@@ -367,23 +371,33 @@ function playDay(root: HTMLElement, app: App, rush: boolean, forced: CustomerKin
     const queueBefore = customerNo === 1 ? pendingIntro : prev.intro;
     newWord = queueBefore.length > state.intro.length ? queueBefore[0] ?? null : null;
     if (customerNo === 1) pendingIntro = [];
-    if (newWord) { const id = newWord; app.update(s => markTaught(s, id, app.now())); }
+    penalised = false;
+    // consumed only now, so quitting before an introduction keeps it queued
+    if (newWord) { const id = newWord; app.update(s => consumeIntroduction(markTaught(s, id, app.now()), id)); }
     say(state.order!.text, app.save);
   }
 
   let endTimer = 0;
+  let ended = false;
+  /** Rush hour best counts even when the player quits part way. */
+  function keepRushBest(): void {
+    if (!rush || ended || state.served <= app.save.stall.rushBest) return;
+    const served = state.served;
+    app.update(s => ({ ...s, stall: { ...s.stall, rushBest: Math.max(s.stall.rushBest, served) } }));
+  }
   function endDay(e: Extract<DayEvent, { type: 'dayOver' }>): void {
+    ended = true;
     if (rush) {
       const best = app.save.stall.rushBest;
       app.update(s => ({ ...s, stall: { ...s.stall, rushBest: Math.max(s.stall.rushBest, e.served) } }));
       sfx(e.served > best ? 'win' : 'lose', app.save);
       endTimer = window.setTimeout(() => finish(e.served > best ? 'New best!' : 'Rush hour over',
-        [`Served ${e.served}`, `Best ${Math.max(best, e.served)}`, `Earned ¥${e.earned}`], 'Rush again', again), REACT_MS);
+        [`Served ${e.served}`, `Best ${Math.max(best, e.served)}`, `Earned ${e.earned} 块`], 'Rush again', again), REACT_MS);
     } else {
       app.update(s => ({ ...s, stall: { ...s.stall, day: s.stall.day + 1 } }));
       sfx(e.lost >= LIVES ? 'lose' : 'win', app.save);
       endTimer = window.setTimeout(() => finish(e.lost >= LIVES ? `Day ${day} closed early` : `Day ${day} done`,
-        [`Served ${e.served}`, `Earned ¥${e.earned}`], 'To the shop', () => showShop(root, app, () => app.go('menu'))), REACT_MS);
+        [`Served ${e.served}`, `Earned ${e.earned} 块`], 'To the shop', () => showShop(root, app, () => app.go('menu'))), REACT_MS);
     }
   }
 
@@ -458,6 +472,6 @@ function playDay(root: HTMLElement, app: App, rush: boolean, forced: CustomerKin
     state: () => state,
     force: kind => { cfg.forceKind = kind; },
     pause,
-    stop() { stop(); window.clearTimeout(endTimer); },
+    stop() { keepRushBest(); stop(); window.clearTimeout(endTimer); },
   };
 }

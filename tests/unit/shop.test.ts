@@ -3,7 +3,7 @@ import { WORDS } from '../../src/core/words';
 import { newSave, isOpen } from '../../src/core/progress';
 import { configFor } from '../../src/games/stall/day';
 import type { Save } from '../../src/core/types';
-import { shopItems, buy, consumeIntroduced } from '../../src/games/stall/shop';
+import { shopItems, buy, consumeIntroduced, consumeIntroduction } from '../../src/games/stall/shop';
 
 const rich = (n = 1000): Save => ({ ...newSave(), coins: n });
 const words = (s: Save) => shopItems(s).filter(i => i.kind === 'word');
@@ -116,5 +116,13 @@ describe('shop', () => {
     expect(rush.introduce).toBeUndefined();
     expect(consumeIntroduced(s, rush)).toBe(s);
     expect(consumeIntroduced(newSave(), configFor(newSave(), false))).toEqual(newSave());
+  });
+  test('consumeIntroduction takes one word off the queue, leaving the rest for later', () => {
+    const s = newSave(); s.stall.toIntroduce = ['a', 'b'];
+    const t = consumeIntroduction(s, 'a');
+    expect(t.stall.toIntroduce).toEqual(['b']);
+    expect(s.stall.toIntroduce).toEqual(['a', 'b']);
+    expect('toIntroduce' in consumeIntroduction(t, 'b').stall).toBe(false);
+    expect(consumeIntroduction(t, 'zzz')).toBe(t);
   });
 });

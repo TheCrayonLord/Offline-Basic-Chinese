@@ -13,7 +13,7 @@ interface GameCard {
 // Order follows the menu sketch in the spec.
 const GAMES: GameCard[] = [
   { game: 'stall', title: 'Noodle Stall', hanzi: '面摊', pic: 'cardStall',
-    status: s => `Day ${s.stall.day} · ¥${s.coins}` },
+    status: s => `Day ${s.stall.day} · ${s.coins} 块` },
   { game: 'falling', title: 'Falling Characters', hanzi: '字雨', pic: 'cardFalling',
     status: s => `Best ${s.fallingBest.toLocaleString('en-US')}` },
   { game: 'journey', title: 'Journey', hanzi: '旅程', pic: 'cardJourney',

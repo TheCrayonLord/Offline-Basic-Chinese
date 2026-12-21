@@ -3,7 +3,7 @@ import { WORDS, WORD_BY_ID } from '../../src/core/words';
 import { mulberry32 } from '../../src/core/picker';
 import type { Word } from '../../src/core/types';
 import {
-  kindsForDay, makeOrder, trayMatches, changeDue, changeChoices, plainText, orderTotal,
+  kindsForDay, makeOrder, trayMatches, changeDue, changeChoices, plainText, orderTotal, numberWordIds,
   type CustomerKind, type Line, type Order,
 } from '../../src/games/stall/orders';
 
@@ -143,6 +143,35 @@ describe('orders', () => {
     expect(trayMatches(o, o.lines)).toBe(true);
   });
 
+  test('family order records the numbers each person said, not the merged total', () => {
+    const num = (h: string) => WORDS.find(w => w.hanzi === h)?.id;
+    let checked = 0;
+    for (let seed = 0; seed < 200; seed++) {
+      const o = makeOrder(10, [MIAN], mulberry32(seed), 'family');
+      const said = o.text.split('，').map(part => part.match(/要(.)碗/)![1]);
+      const total = o.lines[0].qty;
+      for (const h of said) expect(o.wordIds).toContain(num(h));
+      const merged = total === 2 ? '两' : '零一二三四五六七八九十'[total];
+      if (!said.includes(merged)) { expect(o.wordIds).not.toContain(num(merged)); checked++; }
+    }
+    expect(checked).toBeGreaterThan(20);
+  });
+
+  test('change choices never include zero, and never go below one', () => {
+    for (let paid = 10; paid <= 20; paid++) {
+      const o = { ...makeOrder(3, [MIAN], mulberry32(1), 'plain'), kind: 'paying' as const };
+      const due1 = { ...o, total: paid - 1, paid };
+      for (let s = 0; s < 30; s++) for (const c of changeChoices(due1, mulberry32(s))) expect(c).toBeGreaterThanOrEqual(1);
+      expect(changeChoices(due1, mulberry32(1))).toContain(1);
+    }
+  });
+
+  test('numberWordIds says 2 as 两 and adds measure characters', () => {
+    const id = (h: string) => WORDS.find(w => w.hanzi === h)!.id;
+    expect(numberWordIds(2, '块')).toEqual([id('两'), id('块')]);
+    expect(numberWordIds(15, '点')).toEqual([id('十'), id('五'), id('点')]);
+  });
+
   test('family order with a bigger menu: speakers differ, total matches merged lines', () => {
     const family = ['爸爸', '妈妈', '哥哥', '姐姐', '弟弟', '妹妹'];
     for (let s = 0; s < 100; s++) {
@@ -173,7 +202,7 @@ describe('orders', () => {
       expect(ch.length).toBe(4);
       expect(new Set(ch).size).toBe(4);
       expect(ch).toContain(due);
-      for (const c of ch) { expect(Number.isInteger(c)).toBe(true); expect(c).toBeGreaterThanOrEqual(0); expect(Math.abs(c - due)).toBeLessThanOrEqual(10); }
+      for (const c of ch) { expect(Number.isInteger(c)).toBe(true); expect(c).toBeGreaterThanOrEqual(1); expect(Math.abs(c - due)).toBeLessThanOrEqual(10); }
     }
     expect(paying).toBeGreaterThan(100);
   });

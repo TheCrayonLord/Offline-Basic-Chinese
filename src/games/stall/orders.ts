@@ -101,6 +101,11 @@ function idsFor(items: string[]): string[] {
 }
 const unique = (ids: string[]): string[] => ids.filter((id, i) => ids.indexOf(id) === i);
 
+/** Vocabulary ids for the characters of `n` as said before a measure word (2 → 两), plus extra characters such as 块 or 点. */
+export function numberWordIds(n: number, ...extra: string[]): string[] {
+  return idsFor([...numberChars(n, true), ...extra]);
+}
+
 function numberChars(n: number, spoken2 = false): string[] {
   return Array.from(spoken2 && n === 2 ? '两' : numToHanzi(n));
 }
@@ -116,11 +121,12 @@ function linesWordIds(lines: Line[], menu: Word[]): string[] {
   return [...ids, ...idsFor(chars)];
 }
 
+/** `saidLines`: the lines as the customer says them, when they differ from what goes on the tray (family orders). */
 function build(kind: CustomerKind, lines: Line[], menu: Word[], text: string, pinyin: string,
-  extraIds: string[], extra: Partial<Order> = {}): Order {
+  extraIds: string[], extra: Partial<Order> = {}, saidLines: Line[] = lines): Order {
   return {
     kind, lines, text, pinyin, total: orderTotal(lines, menu),
-    wordIds: unique([...linesWordIds(lines, menu), ...extraIds]),
+    wordIds: unique([...linesWordIds(saidLines, menu), ...extraIds]),
     ...extra,
   };
 }
@@ -179,8 +185,8 @@ export function makeOrder(day: number, menu: Word[], rng: Rng, kind?: CustomerKi
       }
       const text = people.map((p, i) => `${p}要${lineText(per[i], menu)}`).join('，');
       const pinyin = people.map((p, i) => `${pinyinOf(p)} yào ${linePinyin(per[i], menu)}`).join(', ');
-      const extra = [...idsFor([...people, '要']), ...linesWordIds(per, menu)];
-      return build('family', merged, menu, text, pinyin, extra);
+      // record what was said (妈妈要一个包子，姐姐要三个包子), not the merged tray total (四)
+      return build('family', merged, menu, text, pinyin, idsFor([...people, '要']), {}, per);
     }
     case 'timed': {
       const hour = randInt(1, 12, rng);
@@ -213,6 +219,6 @@ export function changeDue(order: Order): number {
 export function changeChoices(order: Order, rng: Rng): number[] {
   const due = changeDue(order);
   const pool: number[] = [];
-  for (let c = Math.max(0, due - 10); c <= due + 10; c++) if (c !== due) pool.push(c);
+  for (let c = Math.max(1, due - 10); c <= due + 10; c++) if (c !== due) pool.push(c);   // never 零块
   return shuffle([due, ...shuffle(pool, rng).slice(0, 3)], rng);
 }

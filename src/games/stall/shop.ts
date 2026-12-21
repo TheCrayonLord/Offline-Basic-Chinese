@@ -44,9 +44,17 @@ export function buy(save: Save, itemId: string): Save {
   return { ...paid, stall: { ...paid.stall, upgrades } };
 }
 
-/** Call once after starting a normal day: removes exactly the introductions that day presented. */
+/** Call when a customer introducing `wordId` arrives: takes that one word off the queue. */
+export function consumeIntroduction(save: Save, wordId: string): Save {
+  return removeIntroduced(save, [wordId]);
+}
+
+/** Removes exactly the given introductions from the queue (the whole day's, for tests and tools). */
 export function consumeIntroduced(save: Save, cfg: DayConfig): Save {
-  const done = cfg.introduce ?? [];
+  return removeIntroduced(save, cfg.introduce ?? []);
+}
+
+function removeIntroduced(save: Save, done: string[]): Save {
   const queue = save.stall.toIntroduce;
   if (!queue || done.length === 0) return save;
   const left = queue.filter(id => !done.includes(id));
