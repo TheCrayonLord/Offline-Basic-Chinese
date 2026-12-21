@@ -1,0 +1,19 @@
+:root {
+  --bg: #fff8ee;
+  --ink: #3a2418;
+  --red: #c8442c;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "PingFang SC", -apple-system, "Helvetica Neue", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+#app {
+  min-height: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+h1 { text-align: center; color: var(--red); }
