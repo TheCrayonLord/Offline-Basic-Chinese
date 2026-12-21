@@ -12,26 +12,45 @@ function synth(): SpeechSynthesis | null {
   } catch { return null; }
 }
 
+// Lower is better; Infinity = unusable (Cantonese and non-Chinese).
+function voiceRank(lang: unknown): number {
+  if (typeof lang !== 'string') return Infinity;
+  const l = lang.toLowerCase().replace('_', '-');
+  if (l.startsWith('yue') || l === 'zh-hk' || l.startsWith('zh-hk-')) return Infinity;
+  if (l === 'zh-cn' || l.startsWith('zh-cn-') || l.startsWith('cmn')) return 0;
+  if (l === 'zh-tw' || l.startsWith('zh-tw-')) return 1;
+  return l.startsWith('zh') ? 2 : Infinity;
+}
+
 function refreshVoice(): void {
   voice = null;
   try {
     const s = synth();
     if (!s) return;
-    voice = Array.from(s.getVoices() ?? []).find(v => typeof v.lang === 'string' && v.lang.toLowerCase().startsWith('zh')) ?? null;
+    let best: SpeechSynthesisVoice | null = null;
+    let bestRank = Infinity;
+    for (const v of Array.from(s.getVoices() ?? [])) {
+      const r = voiceRank(v.lang);
+      if (r < bestRank) { best = v; bestRank = r; }
+    }
+    voice = best;
   } catch { voice = null; }
 }
 
-/** Call inside the first user tap. Safe to call again (also resets state for tests). */
+/** Call inside the first user tap. Idempotent: reuses the AudioContext. */
 export function initAudio(): void {
-  ctx = null;
   try {
-    const AC = typeof AudioContext !== 'undefined' ? AudioContext
-      : (globalThis as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (AC) {
-      ctx = new AC();
-      if (ctx.state === 'suspended') void ctx.resume?.();
+    if (ctx) {
+      if (ctx.state !== 'running') void ctx.resume?.();
+    } else {
+      const AC = typeof AudioContext !== 'undefined' ? AudioContext
+        : (globalThis as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (AC) {
+        ctx = new AC();
+        if (ctx.state !== 'running') void ctx.resume?.();
+      }
     }
-  } catch { ctx = null; }
+  } catch { /* keep whatever ctx we have */ }
   const s = synth();
   if (s && listenersFor !== s) {
     listenersFor = s;
@@ -76,7 +95,7 @@ const NOTES: Record<SfxName, { type: OscillatorType; notes: [number, number, num
 export function sfx(name: SfxName, save: Save): void {
   try {
     if (!save.settings.sound || !ctx) return;
-    if (ctx.state === 'suspended') void ctx.resume?.();
+    if (ctx.state !== 'running') void ctx.resume?.();
     const { type, notes } = NOTES[name];
     const t0 = ctx.currentTime;
     for (const [freq, at, dur] of notes) {

@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { initAudio, canSpeak, listening, say, sfx } from '../../src/core/audio';
 import { newSave } from '../../src/core/progress';
 
 class FakeUtterance { text: string; lang = ''; rate = 1; voice: unknown = null; constructor(t: string) { this.text = t; } }
@@ -12,7 +11,13 @@ function stubSpeech(voices: unknown[], speak: (u: FakeUtterance) => void = () =>
   return synth;
 }
 
-beforeEach(() => { vi.stubGlobal('AudioContext', undefined); });
+let initAudio: typeof import('../../src/core/audio').initAudio, canSpeak: typeof import('../../src/core/audio').canSpeak,
+  listening: typeof import('../../src/core/audio').listening, say: typeof import('../../src/core/audio').say, sfx: typeof import('../../src/core/audio').sfx;
+beforeEach(async () => {
+  vi.stubGlobal('AudioContext', undefined);
+  vi.resetModules();
+  ({ initAudio, canSpeak, listening, say, sfx } = await import('../../src/core/audio'));
+});
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('audio', () => {
@@ -87,5 +92,39 @@ describe('audio', () => {
     vi.stubGlobal('AudioContext', function () { return { currentTime: 0, state: 'running', createOscillator: () => { throw new Error('x'); } }; });
     initAudio();
     expect(() => sfx('lose', newSave())).not.toThrow();
+  });
+  test('voice ranking prefers zh-CN over zh-TW and zh-HK', () => {
+    const cn = { lang: 'zh-CN' };
+    const s = stubSpeech([{ lang: 'zh-HK' }, { lang: 'zh-TW' }, cn]); initAudio();
+    say('你好', newSave());
+    expect((s.speak.mock.calls[0][0] as FakeUtterance).voice).toBe(cn);
+  });
+  test('zh_CN and cmn voices count as Mandarin; zh-TW beats unknown zh', () => {
+    const tw = { lang: 'zh-TW' };
+    stubSpeech([{ lang: 'zh-XX' }, tw]); initAudio();
+    expect(canSpeak()).toBe(true);
+    const s2 = stubSpeech([{ lang: 'zh-TW' }, { lang: 'cmn-Hans-CN' }]); initAudio(); say('好', newSave());
+    expect((s2.speak.mock.calls[0][0] as FakeUtterance).voice).toEqual({ lang: 'cmn-Hans-CN' });
+    const us = stubSpeech([{ lang: 'zh_CN' }, { lang: 'zh-TW' }]); initAudio(); say('好', newSave());
+    expect((us.speak.mock.calls[0][0] as FakeUtterance).voice).toEqual({ lang: 'zh_CN' });
+  });
+  test('only Cantonese voices means silent', () => {
+    stubSpeech([{ lang: 'zh-HK' }, { lang: 'yue-Hant-HK' }]); initAudio();
+    expect(canSpeak()).toBe(false);
+  });
+  test('initAudio is idempotent: one AudioContext', () => {
+    const ctor = vi.fn(function () { return { currentTime: 0, state: 'suspended', resume: vi.fn() }; });
+    vi.stubGlobal('AudioContext', ctor);
+    initAudio(); initAudio(); initAudio();
+    expect(ctor).toHaveBeenCalledTimes(1);
+  });
+  test('sfx resumes a non-running (interrupted) context', () => {
+    const resume = vi.fn();
+    const osc = { frequency: { setValueAtTime: vi.fn() }, connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
+    const gain = { gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() }, connect: vi.fn() };
+    vi.stubGlobal('AudioContext', function () { return { currentTime: 0, state: 'interrupted', destination: {}, resume, createOscillator: () => osc, createGain: () => gain }; });
+    initAudio(); resume.mockClear();
+    sfx('pop', newSave());
+    expect(resume).toHaveBeenCalled();
   });
 });
