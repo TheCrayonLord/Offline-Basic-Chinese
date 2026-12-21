@@ -158,15 +158,22 @@ describe('day', () => {
 
   test('generated orders always fit the tray', () => {
     const c = cfg(11);
+    let checked = 0;
     for (let seed = 0; seed < 40; seed++) {
-      let s = startDay(c, mulberry32(seed));
-      for (let i = 0; i < 12; i++) {
-        s = tickDay({ ...s, patienceLeft: 0 }, 100, c, mulberry32(seed + i)).state;
-        s = tickDay(s, 100, c, mulberry32(seed)).state; s = tickDay(s, 100, c, mulberry32(seed)).state;
-        s = tickDay(s, 100, c, mulberry32(seed)).state; s = tickDay(s, 100, c, mulberry32(seed)).state;
-        if (s.order) expect(s.order.lines.reduce((n, l) => n + l.qty, 0)).toBeLessThanOrEqual(c.traySize);
+      const r = mulberry32(seed);
+      let s = startDay(c, r);
+      for (let i = 0; i < 8; i++) {
+        expect(s.order).not.toBeNull();
+        expect(s.order!.lines.reduce((n, l) => n + l.qty, 0)).toBeLessThanOrEqual(c.traySize);
+        checked++;
+        // make the customer leave without ending the day, then wait out the gap
+        s = { ...s, lost: 0, customersLeft: 10, patienceLeft: 1 };
+        s = tickDay(s, 100, c, r).state;
+        s = { ...s, lost: 0 };
+        for (let k = 0; k < 4; k++) s = tickDay(s, 100, c, r).state;
       }
     }
+    expect(checked).toBe(320);
   });
 
   test('removeFromTray lowers then drops a line, and never mutates', () => {
@@ -288,13 +295,27 @@ describe('day', () => {
     expect(r.events[1]).toEqual({ type: 'dayOver', earned: r.state.earned, served: 1, lost: 0 });
   });
 
-  test('introduce: first customer orders exactly one of the new item, later ones do not', () => {
-    const c = cfg(1, { introduce: hz('饺子').id, menu: [...MENU, hz('饺子')] });
+  test('introduce: first customers each order exactly one of one queued item, in order, then ordinary ones', () => {
+    const jz = hz('饺子'), tang = hz('汤');
+    const c = cfg(1, { introduce: [jz.id, tang.id], menu: [...MENU, jz, tang], forceKind: 'greeting' });
     for (let seed = 0; seed < 20; seed++) {
-      const s = startDay(c, mulberry32(seed));
+      let s = startDay(c, mulberry32(seed));
       expect(s.order!.kind).toBe('plain');
-      expect(s.order!.lines).toEqual([{ wordId: hz('饺子').id, qty: 1 }]);
+      expect(s.order!.lines).toEqual([{ wordId: jz.id, qty: 1 }]);
+      s = { ...s, order: s.order, phase: 'gap', gapMs: 0 };
+      s = tickDay(s, 100, c, mulberry32(seed)).state;
+      expect(s.order!.lines).toEqual([{ wordId: tang.id, qty: 1 }]);
+      s = tickDay({ ...s, phase: 'gap', gapMs: 0, order: null }, 100, c, mulberry32(seed)).state;
+      expect(s.order!.kind).toBe('greeting'); // forceKind applies once the introductions are done
     }
+  });
+
+  test('introduce: capped by the number of customers and ignored in rush', () => {
+    const many = WORDS.filter(w => w.stall).slice(0, 12);
+    const c = cfg(1, { introduce: many.map(w => w.id), menu: many });
+    expect(startDay(c, rng()).intro).toHaveLength(5); // 6 customers, first already presented
+    expect(startDay({ ...c, rush: true }, rng()).order!.lines.length).toBeGreaterThan(0);
+    expect(startDay({ ...c, rush: true }, rng()).intro).toEqual([]);
   });
 
   test('functions do not mutate their inputs', () => {
@@ -327,8 +348,11 @@ describe('configFor', () => {
     const s2 = { ...save, stall: { ...save.stall, menu: ['nope', notStall] } };
     expect(configFor(s2, false).menu.map(w => w.id)).toEqual(newSave().stall.menu);
   });
-  test('introduce comes from stall.lastBought', () => {
-    const save = newSave(); save.stall.lastBought = 'jiaozi';
-    expect(configFor(save, false).introduce).toBe('jiaozi');
+  test('introduce comes from stall.toIntroduce, only for menu items, never in rush', () => {
+    const save = newSave(); save.stall.toIntroduce = ['mian', 'nope', 'jiaozi'];
+    expect(configFor(save, false).introduce).toEqual(['mian']);
+    expect(configFor(save, true).introduce).toBeUndefined();
+    save.stall.menu = [...save.stall.menu, 'jiaozi'];
+    expect(configFor(save, false).introduce).toEqual(['mian', 'jiaozi']);
   });
 });

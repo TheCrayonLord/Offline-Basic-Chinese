@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { WORDS } from '../../src/core/words';
 import { newSave, isOpen } from '../../src/core/progress';
+import { configFor } from '../../src/games/stall/day';
 import type { Save } from '../../src/core/types';
-import { shopItems, buy, clearIntroduced } from '../../src/games/stall/shop';
+import { shopItems, buy, consumeIntroduced } from '../../src/games/stall/shop';
 
 const rich = (n = 1000): Save => ({ ...newSave(), coins: n });
 const words = (s: Save) => shopItems(s).filter(i => i.kind === 'word');
@@ -44,7 +45,7 @@ describe('shop', () => {
     expect(t.coins).toBe(100 - item.cost);
     expect(t.stall.menu).toEqual([...s.stall.menu, item.wordId]);
     expect(t.earlyWords).toContain(item.wordId);
-    expect(t.stall.lastBought).toBe(item.wordId);
+    expect(t.stall.toIntroduce).toEqual([item.wordId]);
     expect(words(t).map(i => i.wordId)).not.toContain(item.wordId);
     expect(words(t)[0].cost).toBe(10 + 5 * t.stall.menu.length);
     expect(s.stall.menu).toHaveLength(4); expect(s.coins).toBe(100); // input untouched
@@ -89,12 +90,31 @@ describe('shop', () => {
     expect(buy(s, it.id)).toBe(s);
   });
 
-  test('clearIntroduced removes lastBought only', () => {
-    const s = buy(rich(100), words(rich(100))[0].id);
-    expect(s.stall.lastBought).toBeDefined();
-    const t = clearIntroduced(s);
-    expect('lastBought' in t.stall).toBe(false);
-    expect(t.stall.menu).toEqual(s.stall.menu); expect(s.stall.lastBought).toBeDefined();
-    expect(clearIntroduced(newSave())).toEqual(newSave());
+  test('two purchases queue both words in order, without duplicates', () => {
+    let s = rich(200);
+    const a = words(s)[0]; s = buy(s, a.id);
+    const b = words(s)[0]; s = buy(s, b.id);
+    expect(s.stall.toIntroduce).toEqual([a.wordId, b.wordId]);
+  });
+
+  test('consumeIntroduced removes exactly what the day introduced, keeping later purchases', () => {
+    let s = rich(300);
+    const a = words(s)[0]; s = buy(s, a.id);
+    const b = words(s)[0]; s = buy(s, b.id);
+    const cfg = configFor(s, false);
+    expect(cfg.introduce).toEqual([a.wordId, b.wordId]);
+    const c = words(s)[0]; s = buy(s, c.id); // bought after the config was made
+    const t = consumeIntroduced(s, cfg);
+    expect(t.stall.toIntroduce).toEqual([c.wordId]);
+    expect(s.stall.toIntroduce).toHaveLength(3); // input untouched
+    expect('toIntroduce' in consumeIntroduced(t, configFor(t, false)).stall).toBe(false);
+  });
+
+  test('a rush config introduces nothing, so consuming it leaves the queue intact', () => {
+    let s = rich(100); s = buy(s, words(s)[0].id);
+    const rush = configFor(s, true);
+    expect(rush.introduce).toBeUndefined();
+    expect(consumeIntroduced(s, rush)).toBe(s);
+    expect(consumeIntroduced(newSave(), configFor(newSave(), false))).toEqual(newSave());
   });
 });

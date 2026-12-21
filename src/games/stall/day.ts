@@ -6,8 +6,8 @@ import { makeOrder, trayMatches, changeDue, type CustomerKind, type Line, type O
 
 export interface DayConfig {
   day: number; menu: Word[]; patienceMs: number; traySize: number; rush: boolean;
-  /** Word id: the day's first customer orders exactly one of it (the taught introduction). */
-  introduce?: string;
+  /** Word ids queued for introduction: the day's first customers each order exactly one of one item, in order. */
+  introduce?: string[];
   /** Test aid / view test hook: every customer is of this kind. */
   forceKind?: CustomerKind;
 }
@@ -24,6 +24,7 @@ export interface DayState {
   patienceLeft: number; attempt: 1 | 2; tray: Line[]; clockHour: number | null;
   customersLeft: number;   // customers not yet finished, the current one included; Infinity in rush
   served: number; lost: number; earned: number; showPinyin: boolean;
+  intro: string[];         // queued introductions not yet presented
   gapMs: number;           // time left before the next customer arrives (phase 'gap')
   lockMs: number;          // short input lock after a wrong attempt, so a double tap counts once
 }
@@ -47,19 +48,20 @@ export function configFor(save: Save, rush: boolean): DayConfig {
     traySize: BASE_TRAY + TRAY_STEP * save.stall.upgrades.tray,
     rush,
   };
-  if (save.stall.lastBought) cfg.introduce = save.stall.lastBought;
+  const queued = (save.stall.toIntroduce ?? []).filter(id => menu.some(w => w.id === id));
+  if (!rush && queued.length > 0) cfg.introduce = queued;
   return cfg;
 }
 
 const customersFor = (cfg: DayConfig): number => (cfg.rush ? Infinity : Math.min(10, 5 + cfg.day));
 
-function newCustomer(s: DayState, cfg: DayConfig, rng: Rng, first: boolean): DayState {
-  const intro = first && cfg.introduce ? cfg.menu.find(w => w.id === cfg.introduce) : undefined;
+function newCustomer(s: DayState, cfg: DayConfig, rng: Rng): DayState {
+  const intro = s.intro.length > 0 ? cfg.menu.find(w => w.id === s.intro[0]) : undefined;
   const order = intro
     ? makeOrder(cfg.day, [intro], rng, 'plain', 1)
     : makeOrder(cfg.day, cfg.menu, rng, cfg.forceKind, cfg.traySize);
   return {
-    ...s, order, phase: order.kind === 'greeting' ? 'reply' : 'order',
+    ...s, order, intro: s.intro.slice(1), phase: order.kind === 'greeting' ? 'reply' : 'order',
     patienceLeft: cfg.patienceMs, attempt: 1, tray: [],
     clockHour: order.kind === 'timed' ? 12 : null, showPinyin: false, gapMs: 0, lockMs: 0,
   };
@@ -69,8 +71,9 @@ export function startDay(cfg: DayConfig, rng: Rng): DayState {
   const blank: DayState = {
     order: null, phase: 'gap', patienceLeft: cfg.patienceMs, attempt: 1, tray: [], clockHour: null,
     customersLeft: customersFor(cfg), served: 0, lost: 0, earned: 0, showPinyin: false, gapMs: 0, lockMs: 0,
+    intro: cfg.rush ? [] : (cfg.introduce ?? []).slice(0, customersFor(cfg)),
   };
-  return newCustomer(blank, cfg, rng, true);
+  return newCustomer(blank, cfg, rng);
 }
 
 const ACTIVE: DayState['phase'][] = ['order', 'change', 'reply', 'wait'];
@@ -121,7 +124,7 @@ export function tickDay(s: DayState, dtMs: number, cfg: DayConfig, rng: Rng): { 
   const dt = Math.min(MAX_DT, Math.max(0, dtMs));
   if (s.phase === 'gap') {
     const gapMs = s.gapMs - dt;
-    return none(gapMs > 0 ? { ...s, gapMs } : newCustomer(s, cfg, rng, false));
+    return none(gapMs > 0 ? { ...s, gapMs } : newCustomer(s, cfg, rng));
   }
   if (!ACTIVE.includes(s.phase) || !s.order) return none(s);
   const patienceLeft = s.patienceLeft - dt;

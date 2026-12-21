@@ -1,6 +1,7 @@
 import type { Save } from '../../core/types';
 import { isOpen, openWord } from '../../core/progress';
 import { WORDS } from '../../core/words';
+import type { DayConfig } from './day';
 
 export interface ShopItem { id: string; kind: 'word' | 'patience' | 'tray'; wordId?: string; cost: number; label: string }
 
@@ -35,7 +36,7 @@ export function buy(save: Save, itemId: string): Save {
   const paid: Save = { ...save, coins: save.coins - item.cost };
   if (item.kind === 'word') {
     const bought: Save = {
-      ...paid, stall: { ...paid.stall, menu: [...paid.stall.menu, item.wordId!], lastBought: item.wordId },
+      ...paid, stall: { ...paid.stall, menu: [...paid.stall.menu, item.wordId!], toIntroduce: [...(paid.stall.toIntroduce ?? []).filter(id => id !== item.wordId), item.wordId] },
     };
     return openWord(bought, item.wordId!);
   }
@@ -43,9 +44,13 @@ export function buy(save: Save, itemId: string): Save {
   return { ...paid, stall: { ...paid.stall, upgrades } };
 }
 
-/** Call once the day has started, so the introduction happens only for the first customer. */
-export function clearIntroduced(save: Save): Save {
-  if (save.stall.lastBought === undefined) return save;
-  const { lastBought: _gone, ...stall } = save.stall;
-  return { ...save, stall };
+/** Call once after starting a normal day: removes exactly the introductions that day presented. */
+export function consumeIntroduced(save: Save, cfg: DayConfig): Save {
+  const done = cfg.introduce ?? [];
+  const queue = save.stall.toIntroduce;
+  if (!queue || done.length === 0) return save;
+  const left = queue.filter(id => !done.includes(id));
+  if (left.length === queue.length) return save;
+  const { toIntroduce: _old, ...stall } = save.stall;
+  return { ...save, stall: left.length > 0 ? { ...stall, toIntroduce: left } : stall };
 }
