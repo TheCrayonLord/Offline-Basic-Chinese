@@ -15,6 +15,7 @@
 - Base path is `/language-practice/` for Vite `base`, manifest `start_url` and `scope`, and service worker scope.
 - No runtime network requests. No web fonts, no CDN, no analytics. System font stack with `"PingFang SC"` first for Chinese.
 - No UI framework. No audio files; sound effects are synthesised with WebAudio, speech is `speechSynthesis` with `lang = 'zh-CN'`, `rate = 0.8`.
+- No emoji as artwork anywhere (menus, food, customers, hearts, coins, stars, scenes). All art is original inline SVG from `src/art/`, in one stylised look: flat shapes, a thick `#2b2118` ink outline with round joins, slightly wobbly hand-cut silhouettes, palette limited to paper `#fff8ee`, ink `#2b2118`, red `#c8442c`, mustard `#e0a526`, jade `#3f8f7b`, dusk blue `#35507a`, and tints of those. Paper-cut / street-market poster feel.
 - Simplified characters only. Pinyin always with tone marks, never tone numbers.
 - Portrait, one-handed: every tap target at least 48×48 CSS px; respect `env(safe-area-inset-*)`.
 - All saved state lives in `localStorage` under the single key `zh-games-v1`.
@@ -49,6 +50,9 @@ src/core/store.ts         load, persist (localStorage)
 src/core/audio.ts         initAudio, canSpeak, listening, say, sfx
 src/core/hanzi.ts         pure: toneOf, toneVariants, numToHanzi, quantity
 src/core/rng.ts           mulberry32 seeded RNG
+src/art/ui.ts             SVG: hearts, coin, star, flame, speaker, gear, lock, game card art (Task 6)
+src/art/food.ts           SVG food and drink art keyed by Word.stall.icon; customers (Task 11)
+src/art/journey.ts        SVG scenes, signposts, planks, figures (Task 13)
 src/ui/router.ts          screen switching
 src/ui/menu.ts, wordsPage.ts, settings.ts, summary.ts
 src/games/falling/logic.ts, view.ts
@@ -114,7 +118,7 @@ export interface Word {
   hanzi: string; pinyin: string; english: string;
   set: number;           // 1..12
   tags: Tag[];
-  stall?: { icon: string; measure: Measure; price: number }; // price in whole 块, 1..20
+  stall?: { icon: string; measure: Measure; price: number }; // icon = key into src/art food art (Task 11), ascii e.g. 'noodles'; price in whole 块, 1..20
 }
 export const WORDS: Word[];
 export const WORD_BY_ID: Record<string, Word>;
@@ -387,7 +391,7 @@ test('speak throwing is swallowed', () => { /* speak throws → say does not thr
 ### Task 6: App shell — menu, words page, settings
 
 **Files:**
-- Create: `src/ui/router.ts`, `src/ui/menu.ts`, `src/ui/wordsPage.ts`, `src/ui/settings.ts`, `src/ui/summary.ts`
+- Create: `src/art/ui.ts` (`export function art(name: UiArt, size?: number): string` returning an SVG string), `src/ui/router.ts`, `src/ui/menu.ts`, `src/ui/wordsPage.ts`, `src/ui/settings.ts`, `src/ui/summary.ts`
 - Modify: `src/main.ts`, `src/styles.css`
 - Test: `tests/e2e/menu.spec.ts`
 
@@ -422,6 +426,7 @@ test('settings persist across reload', async ({ page }) => {
 test('reset asks first and clears progress', async ({ page }) => { /* seed save with coins 9 via localStorage; reset → confirm → coins 0 */ });
 test('words page lists only open words with a strength', async ({ page }) => { /* count equals open words; rows have data-level */ });
 test('tap targets are at least 48px', async ({ page }) => { /* every button boundingBox width and height >= 48 */ });
+test('no emoji on any shell screen', async ({ page }) => { /* menu, words, settings: innerText of #app does not match /\p{Extended_Pictographic}/u */ });
 ```
 
 - [ ] **Step 2: Run** `npm run e2e -- --trace off tests/e2e/menu.spec.ts` — Expected: FAIL.
@@ -641,7 +646,8 @@ test('first customer after a purchase orders one of the new item');
 ### Task 11: Stall view
 
 **Files:**
-- Create: `src/games/stall/view.ts`
+- Create: `src/games/stall/view.ts`, `src/art/food.ts` (`export function foodArt(key: string, size?: number): string`, `export const FOOD_KEYS: string[]`, `export function customerArt(seed: number, mood: 'calm'|'worried'|'happy'|'gone'): string` — at least 6 distinct customers built from mixed parts)
+- Test (unit): `tests/unit/foodArt.test.ts` — every `WORDS[].stall.icon` is in `FOOD_KEYS`; every key returns a string starting with `<svg`
 - Modify: `src/main.ts`
 - Test: `tests/e2e/stall.spec.ts`
 
@@ -664,6 +670,7 @@ test('serve a correct order and get paid', async ({ page }) => {
 test('a wrong tray shows pinyin and allows one more try');
 test('finishing a day opens the shop and the day number goes up after reload');
 test('buying a menu item makes it appear on the next day');
+test('no emoji on the stall or shop screens');
 ```
 
 - [ ] **Step 2: Run** — Expected: FAIL.
@@ -734,7 +741,7 @@ test('with a single available distractor the encounter still has at least two ch
 ### Task 13: Journey view
 
 **Files:**
-- Create: `src/games/journey/view.ts`
+- Create: `src/games/journey/view.ts`, `src/art/journey.ts` (one backdrop per stage scene, signpost, plank, villager and traveller figures, map node)
 - Modify: `src/main.ts`
 - Test: `tests/e2e/journey.spec.ts`
 
@@ -751,6 +758,7 @@ test('stage 1 is open and stage 2 locked on a fresh save');
 test('clearing stage 1 with the hook unlocks stage 2 and shows three stars', async ({ page }) => { /* loop: read correctChoice(), tap [data-choice=…] until summary */ });
 test('three wrong answers fail the stage and leave stage 2 locked');
 test('with sound off no tone bridge is shown across a whole stage');
+test('no emoji on the map or in any encounter');
 ```
 
 - [ ] **Step 2: Run** — Expected: FAIL.
@@ -787,6 +795,6 @@ test('progress survives closing and reopening', async ({ browser }) => { /* play
 
 - [ ] **Step 2: Run** `npm run e2e -- --trace off` — Expected: PASS (fix any asset missing from the precache).
 - [ ] **Step 3: Write `README.md`**: what it is; install on iPhone (open the address in Safari → Share → Add to Home Screen → open once online); how to check the Chinese voice (Settings → Accessibility → Spoken Content → Voices → Chinese) if the app says it has no voice; `npm run dev / test / e2e`.
-- [ ] **Step 4: Take screenshots** of the menu and each game at iPhone size (`deviceScaleFactor: 2`) into the scratchpad and review them for overflow, clipped characters and tap-target size. Fix what is found.
+- [ ] **Step 4: Take screenshots** of the menu and each game at iPhone size (`deviceScaleFactor: 2`) into the scratchpad and review them for overflow, clipped characters, tap-target size, and that the art reads as one consistent style with no emoji. Fix what is found.
 - [ ] **Step 5: Commit and push.**
 - [ ] **Step 6: Hand to the owner** (needs their GitHub account; cannot be done from the build environment): make the repository public; Settings → Pages → Source: GitHub Actions; merge the branch to `main`; open `https://thecrayonlord.github.io/language-practice/` on the iPhone and add to Home Screen; turn on airplane mode and confirm all three games open and the Chinese voice speaks.

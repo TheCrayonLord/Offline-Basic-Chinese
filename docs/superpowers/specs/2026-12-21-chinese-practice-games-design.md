@@ -101,6 +101,15 @@ The owner chose to have all three in one app with a menu.
 6. Build order: core + menu + Falling Characters, then Noodle Stall, then
    Journey. Each step ships playable.
 
+## Look (owner's decisions)
+
+Warm street-market feel. No emoji used as art anywhere: everything is
+original drawn vector artwork in one stylised look, like paper-cut market
+posters: flat shapes, thick dark outlines, a small palette of cream, ink,
+red, mustard, jade and dusk blue. The emoji in the sketches in this
+document are placeholders for that artwork. Pinyin shows only after a
+mistake by default.
+
 ## Shared core
 
 **Words.** A single data file. Each word: id, characters, pinyin, English,
@@ -225,8 +234,8 @@ body, school and work, city and travel).
 
 - Exact word list and set order (about 300, with enough food, number
   and measure words in the first three sets for the stall).
-- Visual style, colours, animation, sound effects (synthesised, not
-  files). Aim: warm, clean, readable characters at large size.
+- Exact drawings, animation and sound effects (synthesised, not files),
+  within the Look above. Characters must stay readable at large size.
 - Exact timings, speeds, prices and scoring numbers; tune by playing.
 - File layout and internal interfaces.
 - Icon and splash image.
