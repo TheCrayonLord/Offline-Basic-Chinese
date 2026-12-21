@@ -386,7 +386,7 @@ describe('swap asks 我要… only for things you can hand over', () => {
   test('no place, money, job, verb, adjective, measure or number word is a "want"', () => {
     const want = WORDS.filter(canHandOver);
     const hanzi = want.map(w => w.hanzi);
-    for (const bad of ['一共', '饭店', '商店', '超市', '服务员', '要', '买', '贵', '件', '多少']) expect(hanzi).not.toContain(bad);
+    for (const bad of ['一共', '饭店', '商店', '超市', '服务员', '东西', '要', '买', '贵', '件', '多少']) expect(hanzi).not.toContain(bad);
     for (const good of ['面', '茶', '衣服', '手机', '书', '果汁']) expect(hanzi).toContain(good);
     for (const w of want) {
       expect(w.tags.some(t => ['place', 'money', 'work', 'verb', 'adjective', 'measure', 'number'].includes(t))).toBe(false);

@@ -48,6 +48,8 @@ function choicesFor(answerWord: Word, deps: JourneyDeps): Word[] {
 }
 
 const NOT_THING_TAGS: Tag[] = ['verb', 'adjective', 'measure', 'number', 'place', 'money', 'work'];
+/** Things in the grammatical sense that still do not work after a bare 我要. */
+const TOO_VAGUE = new Set(['东西']);
 const NOT_SHOP_THING_TAGS: Tag[] = [...NOT_THING_TAGS, 'other'];
 
 /**
@@ -58,7 +60,7 @@ const NOT_SHOP_THING_TAGS: Tag[] = [...NOT_THING_TAGS, 'other'];
 export function canHandOver(w: Word): boolean {
   const has = (tags: Tag[]) => w.tags.some(t => tags.includes(t));
   const thing = !!w.stall || has(['food', 'drink']) || (w.tags.includes('shopping') && !has(NOT_SHOP_THING_TAGS));
-  return thing && !has(NOT_THING_TAGS);
+  return thing && !has(NOT_THING_TAGS) && !TOO_VAGUE.has(w.hanzi);
 }
 
 function basic(kind: Basic, word: Word, deps: JourneyDeps, inGate: boolean): Encounter {

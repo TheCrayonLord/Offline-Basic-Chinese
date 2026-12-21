@@ -82,12 +82,13 @@ let speechUnlocked = false;
 
 /**
  * Call inside a user gesture. Starts or resumes the AudioContext and, once, speaks a silent empty
- * utterance so iOS lets later speech through. Returns true when both are done.
+ * utterance so iOS lets later speech through (skipped when `activating` is false).
+ * Returns true when both are done.
  */
-export function unlockAudio(): boolean {
+export function unlockAudio(activating = true): boolean {
   initAudio();
   const s = synth();
-  if (!speechUnlocked) {
+  if (activating && !speechUnlocked) {
     speechUnlocked = true;
     try {
       if (s && typeof SpeechSynthesisUtterance !== 'undefined') {
@@ -97,15 +98,16 @@ export function unlockAudio(): boolean {
       }
     } catch { /* never throws */ }
   }
-  return !ctx || ctx.state === 'running';
+  return speechUnlocked && (!ctx || ctx.state === 'running');
 }
 
 const UNLOCK_EVENTS = ['touchend', 'click', 'pointerdown'] as const;
 
 /** Unlocks audio on the first taps (touchend and click are user activations on iOS; pointerdown is not). */
 export function installAudioUnlock(target: EventTarget): void {
-  const handler = () => {
-    if (unlockAudio()) for (const e of UNLOCK_EVENTS) target.removeEventListener(e, handler, true);
+  const handler = (ev: Event) => {
+    // the silent utterance only counts inside a real user activation, so not on pointerdown
+    if (unlockAudio(ev.type !== 'pointerdown')) for (const e of UNLOCK_EVENTS) target.removeEventListener(e, handler, true);
   };
   for (const e of UNLOCK_EVENTS) target.addEventListener(e, handler, true);
 }

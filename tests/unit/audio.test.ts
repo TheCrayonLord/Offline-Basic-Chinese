@@ -158,6 +158,19 @@ describe('audio', () => {
     target.dispatchEvent(new Event('pointerdown'));  // removed after the context ran
     expect(ctx.resume).not.toHaveBeenCalled();
   });
+  test('pointerdown does not use up the speech unlock: the silent utterance waits for touchend', () => {
+    const s = stubSpeech([{ lang: 'zh-CN' }]);
+    const ctx = { currentTime: 0, state: 'running', resume: vi.fn() };
+    vi.stubGlobal('AudioContext', function () { return ctx; });
+    const target = new EventTarget();
+    installAudioUnlock(target);
+    target.dispatchEvent(new Event('pointerdown'));
+    expect(s.speak).not.toHaveBeenCalled();
+    target.dispatchEvent(new Event('touchend'));
+    expect(s.speak).toHaveBeenCalledTimes(1);
+    target.dispatchEvent(new Event('click'));        // listeners removed once both are done
+    expect(s.speak).toHaveBeenCalledTimes(1);
+  });
   test('unlock never throws, even when speaking throws', () => {
     stubSpeech([{ lang: 'zh-CN' }], () => { throw new Error('nope'); });
     expect(() => unlockAudio()).not.toThrow();
