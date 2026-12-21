@@ -5,7 +5,7 @@ import { newSave } from '../../src/core/progress';
 const KEY = 'zh-games-v1';
 
 async function seed(page: Page, save: object): Promise<void> {
-  await page.goto('/language-practice/');
+  await page.goto('/Offline-Basic-Chinese/');
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(save)] as const);
   await page.reload();
 }
@@ -15,7 +15,7 @@ async function readSave(page: Page): Promise<ReturnType<typeof newSave>> {
 }
 
 test('menu shows three games, streak and word count', async ({ page }) => {
-  await page.goto('/language-practice/');
+  await page.goto('/Offline-Basic-Chinese/');
   await expect(page.getByTestId('menu-screen')).toBeVisible();
   await expect(page.locator('[data-game]')).toHaveCount(3);
   await expect(page.getByTestId('streak')).toHaveText(/1/);
@@ -34,7 +34,7 @@ test('word count counts met words', async ({ page }) => {
 });
 
 test('all three games are playable and none is coming soon', async ({ page }) => {
-  await page.goto('/language-practice/');
+  await page.goto('/Offline-Basic-Chinese/');
   for (const game of ['falling', 'stall', 'journey']) {
     const card = page.locator(`[data-game=${game}]`);
     await expect(card).toBeEnabled();
@@ -48,7 +48,7 @@ test('all three games are playable and none is coming soon', async ({ page }) =>
 });
 
 test('settings persist across reload', async ({ page }) => {
-  await page.goto('/language-practice/');
+  await page.goto('/Offline-Basic-Chinese/');
   await page.getByTestId('open-settings').click();
   await expect(page.getByTestId('sound-toggle')).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('sound-toggle').click();
@@ -110,7 +110,7 @@ async function smallTargets(page: Page): Promise<string[]> {
 }
 
 test('tap targets are at least 48px', async ({ page }) => {
-  await page.goto('/language-practice/');
+  await page.goto('/Offline-Basic-Chinese/');
   expect(await smallTargets(page)).toEqual([]);
   await page.getByTestId('open-words').click();
   expect(await smallTargets(page)).toEqual([]);
@@ -123,7 +123,7 @@ test('tap targets are at least 48px', async ({ page }) => {
 
 test('no emoji on any shell screen', async ({ page }) => {
   const emoji = /\p{Extended_Pictographic}/u;
-  await page.goto('/language-practice/');
+  await page.goto('/Offline-Basic-Chinese/');
   expect(await page.locator('#app').innerText()).not.toMatch(emoji);
   await page.getByTestId('open-words').click();
   expect(await page.locator('#app').innerText()).not.toMatch(emoji);
@@ -153,7 +153,7 @@ async function noVoice(page: Page): Promise<void> {
 
 test('settings explain when sound is off or no Chinese voice exists', async ({ page }) => {
   await noVoice(page);
-  await page.goto('/language-practice/');
+  await page.goto('/Offline-Basic-Chinese/');
   await page.getByTestId('open-settings').click();
   await expect(page.getByTestId('sound-hint')).toHaveText(
     'No Chinese voice found on this device: tone practice is skipped. See Settings > Accessibility > Spoken Content > Voices.');
@@ -163,7 +163,7 @@ test('settings explain when sound is off or no Chinese voice exists', async ({ p
 
 test('with a working voice there is no sound hint or banner', async ({ page }) => {
   await fakeVoice(page);
-  await page.goto('/language-practice/');
+  await page.goto('/Offline-Basic-Chinese/');
   await page.waitForTimeout(1800);   // longer than the menu waits for voices to load
   await expect(page.getByTestId('sound-banner')).toHaveCount(0);
   await page.getByTestId('open-settings').click();
@@ -173,7 +173,7 @@ test('with a working voice there is no sound hint or banner', async ({ page }) =
 
 test('the menu explains missing sound once, and remembers it', async ({ page }) => {
   await noVoice(page);
-  await page.goto('/language-practice/');
+  await page.goto('/Offline-Basic-Chinese/');
   await expect(page.getByTestId('sound-banner')).toContainText('No Chinese voice found on this device');
   expect((await readSave(page)).settings.soundHintSeen).toBe(true);
   await page.getByTestId('sound-banner-ok').click();

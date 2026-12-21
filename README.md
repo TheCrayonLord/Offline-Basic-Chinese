@@ -8,7 +8,7 @@ A small app for practising basic Mandarin on your iPhone. It works with no inter
 
 ## Install on iPhone
 
-1. Open https://thecrayonlord.github.io/language-practice/ in Safari.
+1. Open https://thecrayonlord.github.io/Offline-Basic-Chinese/ in Safari.
 2. Tap Share, then Add to Home Screen.
 3. Open the new icon once while you are online.
 

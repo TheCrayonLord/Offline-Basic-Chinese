@@ -243,9 +243,9 @@ body, school and work, city and travel).
 ## Hosting (owner's decision)
 
 The repository is made public and the app is served by GitHub Pages at
-`https://thecrayonlord.github.io/language-practice/`, deployed by a
+`https://thecrayonlord.github.io/Offline-Basic-Chinese/`, deployed by a
 GitHub Actions workflow on push to `main`. The base path is
-`/language-practice/` for the build, service worker scope and manifest.
+`/Offline-Basic-Chinese/` for the build, service worker scope and manifest.
 This address is permanent: progress and the Home Screen install are tied
 to it.
 

@@ -6,7 +6,7 @@ type Save = ReturnType<typeof newSave>;
 const EMOJI = /\p{Extended_Pictographic}/u;
 
 async function seed(page: Page, save: Save): Promise<void> {
-  await page.goto('/language-practice/?test=1');
+  await page.goto('/Offline-Basic-Chinese/?test=1');
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(save)] as const);
   await page.reload();
 }
@@ -54,7 +54,7 @@ async function playStage(page: Page, pick: 'correctChoice' | 'wrongChoice', each
 }
 
 test('stage 1 is open and stage 2 locked on a fresh save', async ({ page }) => {
-  await page.goto('/language-practice/?test=1');
+  await page.goto('/Offline-Basic-Chinese/?test=1');
   await openMap(page);
   await expect(page.getByTestId('journey-screen')).toBeVisible();
   await expect(page.locator('[data-stage]')).toHaveCount(12);
@@ -69,7 +69,7 @@ test('stage 1 is open and stage 2 locked on a fresh save', async ({ page }) => {
 });
 
 test('clearing stage 1 with the hook unlocks stage 2 and shows three stars', async ({ page }) => {
-  await page.goto('/language-practice/?test=1');
+  await page.goto('/Offline-Basic-Chinese/?test=1');
   await openMap(page);
   await page.locator('[data-stage="1"]').click();
   await expect(page.getByTestId('encounter')).toBeVisible();
@@ -91,7 +91,7 @@ test('clearing stage 1 with the hook unlocks stage 2 and shows three stars', asy
 });
 
 test('three wrong answers fail the stage and leave stage 2 locked', async ({ page }) => {
-  await page.goto('/language-practice/?test=1');
+  await page.goto('/Offline-Basic-Chinese/?test=1');
   await openMap(page);
   await page.locator('[data-stage="1"]').click();
   let answers = 0;
@@ -107,7 +107,7 @@ test('three wrong answers fail the stage and leave stage 2 locked', async ({ pag
 });
 
 test('a wrong answer shows the right one with its pinyin and costs a heart', async ({ page }) => {
-  await page.goto('/language-practice/?test=1');
+  await page.goto('/Offline-Basic-Chinese/?test=1');
   await openMap(page);
   await page.locator('[data-stage="1"]').click();
   await expect(page.locator('[data-testid=encounter][data-ready=true]')).toBeVisible();
@@ -160,7 +160,7 @@ test('no emoji on the map or in any encounter', async ({ page }) => {
 });
 
 test('inside a stage the back control returns to the map', async ({ page }) => {
-  await page.goto('/language-practice/?test=1');
+  await page.goto('/Offline-Basic-Chinese/?test=1');
   await openMap(page);
   await page.locator('[data-stage="1"]').click();
   await expect(page.getByTestId('encounter')).toBeVisible();
@@ -169,7 +169,7 @@ test('inside a stage the back control returns to the map', async ({ page }) => {
 });
 
 test('a gate round that runs out of time costs a heart', async ({ page }) => {
-  await page.goto('/language-practice/?test=1');
+  await page.goto('/Offline-Basic-Chinese/?test=1');
   await openMap(page);
   await page.locator('[data-stage="1"]').click();
   const ready = page.locator('[data-testid=encounter][data-ready=true]');
@@ -186,7 +186,7 @@ test('a gate round that runs out of time costs a heart', async ({ page }) => {
 });
 
 test('a hidden page pauses the gate timer', async ({ page }) => {
-  await page.goto('/language-practice/?test=1');
+  await page.goto('/Offline-Basic-Chinese/?test=1');
   await openMap(page);
   await page.locator('[data-stage="1"]').click();
   const ready = page.locator('[data-testid=encounter][data-ready=true]');
@@ -250,7 +250,7 @@ test('the swap bubble asks for the thing or for its meaning, as the encounter sa
 });
 
 test('in mistake mode no choice shows pinyin before answering, even after a miss', async ({ page }) => {
-  await page.goto('/language-practice/?test=1');
+  await page.goto('/Offline-Basic-Chinese/?test=1');
   await openMap(page);
   await page.locator('[data-stage="1"]').click();
   let first = true;

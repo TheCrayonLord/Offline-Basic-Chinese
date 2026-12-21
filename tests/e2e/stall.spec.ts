@@ -5,7 +5,7 @@ const KEY = 'zh-games-v1';
 type Save = ReturnType<typeof newSave>;
 
 async function seed(page: Page, save: Save): Promise<void> {
-  await page.goto('/language-practice/?test=1');
+  await page.goto('/Offline-Basic-Chinese/?test=1');
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(save)] as const);
   await page.reload();
 }
@@ -19,7 +19,7 @@ async function openStall(page: Page): Promise<void> {
 }
 
 async function startDay(page: Page, force?: string): Promise<void> {
-  await page.goto('/language-practice/?test=1');
+  await page.goto('/Offline-Basic-Chinese/?test=1');
   await openStall(page);
   if (force) await page.evaluate(k => (window as any).__stall.force(k), force);
   await page.getByTestId('start-day').click();
@@ -56,7 +56,7 @@ async function finishDayByLosing(page: Page): Promise<void> {
 }
 
 test('serve a correct order and get paid', async ({ page }) => {
-  await page.goto('/language-practice/?test=1'); await page.locator('[data-game=stall]').click(); await page.getByTestId('start-day').click();
+  await page.goto('/Offline-Basic-Chinese/?test=1'); await page.locator('[data-game=stall]').click(); await page.getByTestId('start-day').click();
   const order = await page.evaluate(() => (window as any).__stall.order());
   for (const l of order.lines) for (let i = 0; i < l.qty; i++) await page.locator(`[data-menu="${l.wordId}"]`).click();
   await page.getByTestId('serve').click();
@@ -258,7 +258,7 @@ test('a timed customer needs the clock set to the right hour', async ({ page }) 
 });
 
 test('rush hour opens on day 3, keeps the day and records a best', async ({ page }) => {
-  await page.goto('/language-practice/?test=1');
+  await page.goto('/Offline-Basic-Chinese/?test=1');
   await openStall(page);
   await expect(page.getByTestId('start-rush')).toBeDisabled();
 
@@ -329,7 +329,7 @@ test('hiding the page pauses the day and patience', async ({ page }) => {
 });
 
 test('the test hook only exists with ?test=1', async ({ page }) => {
-  await page.goto('/language-practice/');
+  await page.goto('/Offline-Basic-Chinese/');
   await openStall(page);
   expect(await page.evaluate(() => '__stall' in window)).toBe(false);
 });

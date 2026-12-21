@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Base path is `/language-practice/` for Vite `base`, manifest `start_url` and `scope`, and service worker scope.
+- Base path is `/Offline-Basic-Chinese/` for Vite `base`, manifest `start_url` and `scope`, and service worker scope.
 - No runtime network requests. No web fonts, no CDN, no analytics. System font stack with `"PingFang SC"` first for Chinese.
 - No UI framework. No audio files; sound effects are synthesised with WebAudio, speech is `speechSynthesis` with `lang = 'zh-CN'`, `rate = 0.8`.
 - No emoji as artwork anywhere (menus, food, customers, hearts, coins, stars, scenes). All art is original inline SVG from `src/art/`, in one stylised look: flat shapes, a thick `#2b2118` ink outline with round joins, slightly wobbly hand-cut silhouettes, palette limited to paper `#fff8ee`, ink `#2b2118`, red `#c8442c`, mustard `#e0a526`, jade `#3f8f7b`, dusk blue `#35507a`, and tints of those. Paper-cut / street-market poster feel.
@@ -73,13 +73,13 @@ tests/e2e/*.spec.ts
 - Test: `tests/e2e/offline.spec.ts`
 
 **Interfaces:**
-- Produces: npm scripts `dev`, `build` (`tsc --noEmit && vite build`), `preview`, `test` (`vitest run`), `e2e` (`playwright test`). `index.html` contains `<div id="app">`. Preview serves at `http://localhost:4173/language-practice/`.
+- Produces: npm scripts `dev`, `build` (`tsc --noEmit && vite build`), `preview`, `test` (`vitest run`), `e2e` (`playwright test`). `index.html` contains `<div id="app">`. Preview serves at `http://localhost:4173/Offline-Basic-Chinese/`.
 
 - [ ] **Step 1: Write the failing e2e test**
 
 ```ts
 test('loads, then reloads with the network off', async ({ page, context }) => {
-  await page.goto('/language-practice/');
+  await page.goto('/Offline-Basic-Chinese/');
   await expect(page.locator('#app')).toContainText('学中文');
   await page.evaluate(() => navigator.serviceWorker.ready);
   await context.setOffline(true);
@@ -87,15 +87,15 @@ test('loads, then reloads with the network off', async ({ page, context }) => {
   await expect(page.locator('#app')).toContainText('学中文');
 });
 test('manifest is installable', async ({ request }) => {
-  const m = await (await request.get('/language-practice/manifest.webmanifest')).json();
+  const m = await (await request.get('/Offline-Basic-Chinese/manifest.webmanifest')).json();
   expect(m.display).toBe('standalone');
-  expect(m.start_url).toBe('/language-practice/');
-  expect(m.scope).toBe('/language-practice/');
+  expect(m.start_url).toBe('/Offline-Basic-Chinese/');
+  expect(m.scope).toBe('/Offline-Basic-Chinese/');
 });
 ```
 
 - [ ] **Step 2: Run `npm run e2e -- --trace off`** — Expected: FAIL (no project).
-- [ ] **Step 3: Scaffold.** `vite.config.ts`: `base: '/language-practice/'`; `VitePWA({ registerType: 'autoUpdate', workbox: { globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'] }, manifest: { name: '学中文', short_name: '学中文', display: 'standalone', orientation: 'portrait', background_color: '#fff8ee', theme_color: '#c8442c', icons: 180/192/512 } })`. `index.html` head: `viewport-fit=cover`, `apple-mobile-web-app-capable`, `apple-touch-icon` → `icons/icon-180.png`. `src/main.ts` renders a heading `学中文` into `#app`. Icons: generate with a Playwright script that screenshots a red rounded square with a white `中` at 180, 192 and 512 px. `playwright.config.ts`: `use: { ...devices['iPhone 14'], baseURL: 'http://localhost:4173' }`, `webServer: { command: 'npm run build && npm run preview', port: 4173 }`.
+- [ ] **Step 3: Scaffold.** `vite.config.ts`: `base: '/Offline-Basic-Chinese/'`; `VitePWA({ registerType: 'autoUpdate', workbox: { globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'] }, manifest: { name: '学中文', short_name: '学中文', display: 'standalone', orientation: 'portrait', background_color: '#fff8ee', theme_color: '#c8442c', icons: 180/192/512 } })`. `index.html` head: `viewport-fit=cover`, `apple-mobile-web-app-capable`, `apple-touch-icon` → `icons/icon-180.png`. `src/main.ts` renders a heading `学中文` into `#app`. Icons: generate with a Playwright script that screenshots a red rounded square with a white `中` at 180, 192 and 512 px. `playwright.config.ts`: `use: { ...devices['iPhone 14'], baseURL: 'http://localhost:4173' }`, `webServer: { command: 'npm run build && npm run preview', port: 4173 }`.
 - [ ] **Step 4: Deploy workflow.** `.github/workflows/deploy.yml`: on push to `main`; jobs: checkout, setup-node 22, `npm ci`, `npm test`, `npm run build`, `actions/upload-pages-artifact` with `path: dist`, `actions/deploy-pages`. Permissions: `pages: write`, `id-token: write`, `contents: read`.
 - [ ] **Step 5: Run `npm run e2e -- --trace off`** — Expected: 2 passed.
 - [ ] **Step 6: Commit** — `scaffold offline web app shell and Pages deploy`
@@ -412,13 +412,13 @@ export function showSummary(root: HTMLElement, opts: { title: string; lines: str
 
 ```ts
 test('menu shows three games, streak and word count', async ({ page }) => {
-  await page.goto('/language-practice/');
+  await page.goto('/Offline-Basic-Chinese/');
   await expect(page.locator('[data-game]')).toHaveCount(3);
   await expect(page.getByTestId('streak')).toHaveText(/1/);
   await expect(page.getByTestId('word-count')).toHaveText(/0\s*\/\s*\d{3}/);
 });
 test('settings persist across reload', async ({ page }) => {
-  await page.goto('/language-practice/'); await page.getByTestId('open-settings').click();
+  await page.goto('/Offline-Basic-Chinese/'); await page.getByTestId('open-settings').click();
   await page.getByTestId('sound-toggle').click(); await page.reload();
   await page.getByTestId('open-settings').click();
   await expect(page.getByTestId('sound-toggle')).toHaveAttribute('aria-pressed', 'false');
@@ -502,7 +502,7 @@ Behaviour: canvas for drops (devicePixelRatio aware), DOM for the prompt bar, li
 
 ```ts
 test('play a run to game over and see the summary', async ({ page }) => {
-  await page.goto('/language-practice/?test=1'); await page.locator('[data-game=falling]').click();
+  await page.goto('/Offline-Basic-Chinese/?test=1'); await page.locator('[data-game=falling]').click();
   await page.evaluate(() => (window as any).__falling.tapCorrect());
   await expect(page.getByTestId('score')).toHaveText('10');
   for (let i = 0; i < 3; i++) { await page.evaluate(() => (window as any).__falling.tapWrong()); await page.waitForTimeout(1300); }
@@ -661,7 +661,7 @@ Behaviour: DOM layout per the spec sketch — customer with speech bubble (tap t
 
 ```ts
 test('serve a correct order and get paid', async ({ page }) => {
-  await page.goto('/language-practice/?test=1'); await page.locator('[data-game=stall]').click(); await page.getByTestId('start-day').click();
+  await page.goto('/Offline-Basic-Chinese/?test=1'); await page.locator('[data-game=stall]').click(); await page.getByTestId('start-day').click();
   const order = await page.evaluate(() => (window as any).__stall.order());
   for (const l of order.lines) for (let i = 0; i < l.qty; i++) await page.locator(`[data-menu="${l.wordId}"]`).click();
   await page.getByTestId('serve').click();
@@ -780,7 +780,7 @@ test('no emoji on the map or in any encounter');
 
 ```ts
 test('all three games start with the network off and make no requests', async ({ page, context }) => {
-  await page.goto('/language-practice/?test=1'); await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.goto('/Offline-Basic-Chinese/?test=1'); await page.evaluate(() => navigator.serviceWorker.ready);
   await context.setOffline(true); await page.reload();
   const failed: string[] = []; page.on('requestfailed', r => failed.push(r.url()));
   for (const g of ['falling', 'stall', 'journey']) {
@@ -797,4 +797,4 @@ test('progress survives closing and reopening', async ({ browser }) => { /* play
 - [ ] **Step 3: Write `README.md`**: what it is; install on iPhone (open the address in Safari → Share → Add to Home Screen → open once online); how to check the Chinese voice (Settings → Accessibility → Spoken Content → Voices → Chinese) if the app says it has no voice; `npm run dev / test / e2e`.
 - [ ] **Step 4: Take screenshots** of the menu and each game at iPhone size (`deviceScaleFactor: 2`) into the scratchpad and review them for overflow, clipped characters, tap-target size, and that the art reads as one consistent style with no emoji. Fix what is found.
 - [ ] **Step 5: Commit and push.**
-- [ ] **Step 6: Hand to the owner** (needs their GitHub account; cannot be done from the build environment): make the repository public; Settings → Pages → Source: GitHub Actions; merge the branch to `main`; open `https://thecrayonlord.github.io/language-practice/` on the iPhone and add to Home Screen; turn on airplane mode and confirm all three games open and the Chinese voice speaks.
+- [ ] **Step 6: Hand to the owner** (needs their GitHub account; cannot be done from the build environment): make the repository public; Settings → Pages → Source: GitHub Actions; merge the branch to `main`; open `https://thecrayonlord.github.io/Offline-Basic-Chinese/` on the iPhone and add to Home Screen; turn on airplane mode and confirm all three games open and the Chinese voice speaks.

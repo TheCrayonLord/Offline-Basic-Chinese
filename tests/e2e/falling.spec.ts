@@ -3,13 +3,13 @@ import { test, expect, type Page } from '@playwright/test';
 const KEY = 'zh-games-v1';
 
 async function startFalling(page: Page): Promise<void> {
-  await page.goto('/language-practice/?test=1');
+  await page.goto('/Offline-Basic-Chinese/?test=1');
   await page.locator('[data-game=falling]').click();
   await expect(page.getByTestId('falling-screen')).toBeVisible();
 }
 
 test('play a run to game over and see the summary', async ({ page }) => {
-  await page.goto('/language-practice/?test=1'); await page.locator('[data-game=falling]').click();
+  await page.goto('/Offline-Basic-Chinese/?test=1'); await page.locator('[data-game=falling]').click();
   await page.evaluate(() => (window as any).__falling.tapCorrect());
   await expect(page.getByTestId('score')).toHaveText('10');
   for (let i = 0; i < 3; i++) { await page.evaluate(() => (window as any).__falling.tapWrong()); await page.waitForTimeout(1300); }
@@ -54,7 +54,7 @@ test('hiding the page pauses the run', async ({ page }) => {
 });
 
 test('the test hook only exists with ?test=1', async ({ page }) => {
-  await page.goto('/language-practice/');
+  await page.goto('/Offline-Basic-Chinese/');
   await page.locator('[data-game=falling]').click();
   await expect(page.getByTestId('falling-screen')).toBeVisible();
   expect(await page.evaluate(() => '__falling' in window)).toBe(false);

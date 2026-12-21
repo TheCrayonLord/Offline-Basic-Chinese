@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  base: '/language-practice/',
+  base: '/Offline-Basic-Chinese/',
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
@@ -14,8 +14,8 @@ export default defineConfig({
         orientation: 'portrait',
         background_color: '#fff8ee',
         theme_color: '#c8442c',
-        start_url: '/language-practice/',
-        scope: '/language-practice/',
+        start_url: '/Offline-Basic-Chinese/',
+        scope: '/Offline-Basic-Chinese/',
         icons: [
           { src: 'icons/icon-180.png', sizes: '180x180', type: 'image/png' },
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
