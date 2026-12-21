@@ -5,10 +5,11 @@ import { h, svg } from './dom';
 /**
  * End-of-round panel shown by every game. Replaces the contents of `root`.
  * `onHear`, if given, makes each missed word tappable to hear it.
+ * `againLabel` replaces the "Play again" text when the next step is something else (e.g. the stall shop).
  */
 export function showSummary(root: HTMLElement, opts: { title: string; lines: string[]; missed: Word[]; onAgain(): void; onMenu(): void;
-  onHear?(word: Word): void }): void {
-  const again = h('button', { class: 'btn btn-primary', 'data-testid': 'summary-again' }, svg(art('play', 26)), 'Play again');
+  onHear?(word: Word): void; againLabel?: string }): void {
+  const again = h('button', { class: 'btn btn-primary', 'data-testid': 'summary-again' }, svg(art('play', 26)), opts.againLabel ?? 'Play again');
   const menu = h('button', { class: 'btn btn-paper', 'data-testid': 'summary-menu' }, 'Menu');
   again.addEventListener('click', () => opts.onAgain());
   menu.addEventListener('click', () => opts.onMenu());
