@@ -36,7 +36,7 @@ export function buy(save: Save, itemId: string): Save {
   const paid: Save = { ...save, coins: save.coins - item.cost };
   if (item.kind === 'word') {
     const bought: Save = {
-      ...paid, stall: { ...paid.stall, menu: [...paid.stall.menu, item.wordId!], toIntroduce: [...(paid.stall.toIntroduce ?? []).filter(id => id !== item.wordId), item.wordId] },
+      ...paid, stall: { ...paid.stall, menu: [...paid.stall.menu, item.wordId!], toIntroduce: [...(paid.stall.toIntroduce ?? []).filter(id => id !== item.wordId!), item.wordId!] },
     };
     return openWord(bought, item.wordId!);
   }
