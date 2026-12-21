@@ -1,7 +1,7 @@
 // One layout per Journey encounter. Each render function returns the `encounter` element;
 // taps go back to the stage controller through `View`. Feedback marking and timers live in view.ts.
 
-import { bridgeArt, CARD_COLOURS, gateArt, plankArt, sceneArt, signBoardArt, signpostArt, travellerArt, villagerArt } from '../../art/journey';
+import { bridgeArt, CARD_COLOURS, gateArt, plankArt, sceneArt, signBoardArt, signpostArt, skyLightSide, travellerArt, villagerArt } from '../../art/journey';
 import { foodArt } from '../../art/food';
 import { art } from '../../art/ui';
 import type { Word } from '../../core/types';
@@ -85,8 +85,10 @@ function goalCard(label: string, w: Word): HTMLElement {
 // ---------- signpost ----------
 
 export function signpostView(enc: Of<'signpost'>, v: View): HTMLElement {
+  // the top board points away from the sun or moon, so it never covers it
+  const first = skyLightSide(v.scene) === 'right' ? 'left' : 'right';
   const boards = enc.signs.map((w, i) => {
-    const dir = i % 2 === 0 ? 'right' : 'left';
+    const dir = i % 2 === 0 ? first : first === 'right' ? 'left' : 'right';
     return tap(h('button', { class: `jr-sign jr-sign-${dir}`, 'data-choice': w.id, 'aria-label': w.hanzi },
       svg(signBoardArt(dir, ['#fff8ee', '#f8e6b8', '#d3e8df'][i % 3]), 'art-wrap jr-sign-board'),
       h('span', { class: 'jr-sign-text' }, hanziText(w), ...(v.choicePinyin ? [pinyinText(w)] : []))), v, w.id);

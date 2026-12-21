@@ -6,7 +6,7 @@ import type { Save, Word } from '../../src/core/types';
 import { SET_NAMES, WORDS } from '../../src/core/words';
 import { STAGES } from '../../src/games/journey/stages';
 import {
-  answer, applyResult, buildStage, finishGate, startStage, stars, timeout,
+  answer, applyResult, buildStage, canHandOver, finishGate, startStage, stars, timeout,
   type Encounter, type JourneyDeps, type StageRun,
 } from '../../src/games/journey/encounters';
 
@@ -77,8 +77,7 @@ describe('buildStage', () => {
   });
 
   test('swap asks for the thing only when it can be handed over; otherwise asks its meaning', () => {
-    const thing = (w: Word) => (!!w.stall || w.tags.some(t => ['food', 'drink', 'shopping'].includes(t)))
-      && !w.tags.some(t => ['verb', 'adjective', 'measure', 'number'].includes(t));
+    const thing = canHandOver;   // its word list is pinned down in the 'swap asks 我要…' test below
     const asks = new Set<string>();
     for (const seed of SEEDS) {
       for (const set of [2, 3, 7, 9]) {
@@ -380,5 +379,17 @@ describe('applyResult', () => {
     expect(out.journey.stars).toHaveLength(12);
     expect(out.journey.stars[11]).toBe(2);
     expect(out.openSets).not.toContain(13);
+  });
+});
+
+describe('swap asks 我要… only for things you can hand over', () => {
+  test('no place, money, job, verb, adjective, measure or number word is a "want"', () => {
+    const want = WORDS.filter(canHandOver);
+    const hanzi = want.map(w => w.hanzi);
+    for (const bad of ['一共', '饭店', '商店', '超市', '服务员', '要', '买', '贵', '件', '多少']) expect(hanzi).not.toContain(bad);
+    for (const good of ['面', '茶', '衣服', '手机', '书', '果汁']) expect(hanzi).toContain(good);
+    for (const w of want) {
+      expect(w.tags.some(t => ['place', 'money', 'work', 'verb', 'adjective', 'measure', 'number'].includes(t))).toBe(false);
+    }
   });
 });

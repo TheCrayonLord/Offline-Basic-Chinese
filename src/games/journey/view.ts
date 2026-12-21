@@ -21,6 +21,12 @@ interface JourneyHook {
   correctChoice(): string | number | null;
   wrongChoice(): string | number | null;
   run(): StageRun | null;
+  /** Every encounter of the stage, gate included. */
+  encounters(): Encounter[];
+  /** The encounter or gate round now waiting for an answer. */
+  target(): Encounter | null;
+  /** Milliseconds left on the running gate round's timer. */
+  timeLeft(): number | null;
 }
 declare global { interface Window { __journey?: JourneyHook } }
 
@@ -31,6 +37,8 @@ interface Stage {
   /** The encounter, gate round or bridge step now waiting for an answer. */
   target(): { enc: Encounter; step: number } | null;
   run(): StageRun;
+  all(): Encounter[];
+  timeLeft(): number | null;
   pause(): void;
   stop(): void;
 }
@@ -53,6 +61,9 @@ export const journeyScreen: Screen = (root, app) => {
       correctChoice: () => { const t = stage?.target(); return t ? correctOf(t.enc, t.step) : null; },
       wrongChoice: () => { const t = stage?.target(); return t ? wrongOf(t.enc, t.step) : null; },
       run: () => stage?.run() ?? null,
+      encounters: () => stage?.all() ?? [],
+      target: () => stage?.target()?.enc ?? null,
+      timeLeft: () => stage?.timeLeft() ?? null,
     };
   }
 
@@ -220,6 +231,8 @@ function playStage(root: HTMLElement, app: App, def: StageDef, toMap: () => void
       return { enc, step };
     },
     run: () => run,
+    all: () => encounters,
+    timeLeft: () => (encounters[run.index]?.type === 'gate' ? timeLeft : null),
     pause,
     stop,
   };

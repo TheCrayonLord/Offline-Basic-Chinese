@@ -2,7 +2,7 @@ import { toneOf, toneSafe, toneVariants } from '../../core/hanzi';
 import type { Pick, Rng } from '../../core/picker';
 import { openSet } from '../../core/progress';
 import { shuffle } from '../../core/rng';
-import type { Save, Word } from '../../core/types';
+import type { Save, Tag, Word } from '../../core/types';
 import { WORDS } from '../../core/words';
 import type { StageDef } from './stages';
 
@@ -47,12 +47,18 @@ function choicesFor(answerWord: Word, deps: JourneyDeps): Word[] {
   return shuffle(out, deps.rng);
 }
 
-const THING_TAGS = ['food', 'drink', 'shopping'];
-const NOT_THING_TAGS = ['verb', 'adjective', 'measure', 'number'];
+const NOT_THING_TAGS: Tag[] = ['verb', 'adjective', 'measure', 'number', 'place', 'money', 'work'];
+const NOT_SHOP_THING_TAGS: Tag[] = [...NOT_THING_TAGS, 'other'];
 
-/** A word for something you could hand to someone: stall food, or tagged food, drink or shopping, and not a verb, adjective, measure or number. */
+/**
+ * A word for something you could hand to someone (so 我要… makes sense): stall food, or food or drink,
+ * or a 'shopping' item that is not also a place, money, a job, a verb, an adjective, a measure,
+ * a number or an abstract word (一共, 商店, 服务员 …). Never anything tagged as a non-thing.
+ */
 export function canHandOver(w: Word): boolean {
-  return (!!w.stall || w.tags.some(t => THING_TAGS.includes(t))) && !w.tags.some(t => NOT_THING_TAGS.includes(t));
+  const has = (tags: Tag[]) => w.tags.some(t => tags.includes(t));
+  const thing = !!w.stall || has(['food', 'drink']) || (w.tags.includes('shopping') && !has(NOT_SHOP_THING_TAGS));
+  return thing && !has(NOT_THING_TAGS);
 }
 
 function basic(kind: Basic, word: Word, deps: JourneyDeps, inGate: boolean): Encounter {

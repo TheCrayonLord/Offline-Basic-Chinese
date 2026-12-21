@@ -200,7 +200,12 @@ test('a hidden page pauses the gate timer', async ({ page }) => {
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await expect(page.getByTestId('paused')).toBeVisible();
-  await page.waitForTimeout(9000);
+  // the timer is frozen: its value stays put across several animation frames and a second of wall time
+  const frozen = await hook<number>(page, 'timeLeft');
+  expect(frozen).toBeGreaterThan(0);
+  await page.evaluate(() => new Promise(r => { let n = 0; const f = () => (++n > 30 ? r(null) : requestAnimationFrame(f)); requestAnimationFrame(f); }));
+  await page.waitForTimeout(1000);
+  expect(await hook<number>(page, 'timeLeft')).toBe(frozen);
   await expect(page.getByTestId('hearts')).toHaveAttribute('data-hearts', '3');
   await page.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
@@ -211,25 +216,37 @@ test('a hidden page pauses the gate timer', async ({ page }) => {
 });
 
 test('the swap bubble asks for the thing or for its meaning, as the encounter says', async ({ page }) => {
+  test.setTimeout(60_000);   // backstop: normally one stage, part played
   const save = newSave();
   save.journey = { stage: 3, stars: [3, 3] };
   await seed(page, save);
-  const asks: string[] = [];
-  for (const n of [1, 2]) {
-    await openMap(page);
-    await page.locator(`[data-stage="${n}"]`).click();
-    await playStage(page, 'correctChoice', async () => {
-      const enc = await hook<any>(page, 'encounter');
-      if (enc.type !== 'swap') return;
-      asks.push(enc.ask);
-      const want = enc.want.hanzi;
-      await expect(page.locator('.jr-swap .jr-bubble-hanzi'))
-        .toHaveText(enc.ask === 'want' ? `我要${want}` : `“${want}”是什么意思？`);
-    });
-    await page.getByTestId('summary-menu').click();
+  const ready = page.locator('[data-testid=encounter][data-ready=true]');
+  // re-enter stage 2 until it holds a swap of each kind (building a stage is instant; no answers needed)
+  let swaps: { ask: string }[] = [];
+  await openMap(page);
+  for (let tries = 0; tries < 30; tries++) {
+    await page.locator('[data-stage="2"]').click();
+    await expect(ready).toBeVisible();
+    const all = await hook<any[]>(page, 'encounters');
+    swaps = all.flatMap(e => (e.type === 'gate' ? e.rounds : [e])).filter(e => e.type === 'swap');
+    if (new Set(swaps.map(e => e.ask)).size === 2) break;
+    await page.getByTestId('back-to-map').click();
   }
-  expect(asks.length).toBeGreaterThanOrEqual(2);
-  expect(asks).toContain('meaning');
+  expect(new Set(swaps.map(e => e.ask))).toEqual(new Set(['want', 'meaning']));
+  // answer right until a swap of each kind has been checked on screen
+  const checked = new Set<string>();
+  for (let i = 0; i < 40 && checked.size < 2; i++) {
+    await expect(ready).toBeVisible();
+    const t = await hook<any>(page, 'target');
+    if (t.type === 'swap') {
+      await expect(page.locator(t.inGate ? '.jr-gate-prompt .jr-gate-hanzi' : '.jr-swap .jr-bubble-hanzi'))
+        .toHaveText(t.ask === 'want' ? `我要${t.want.hanzi}` : `“${t.want.hanzi}”是什么意思？`);
+      checked.add(t.ask);
+    }
+    if (t.type === 'gift') { await page.getByTestId('gift-ok').click(); continue; }
+    await page.locator(`[data-choice="${await hook<string | number>(page, 'correctChoice')}"]`).click();
+  }
+  expect([...checked].sort()).toEqual(['meaning', 'want']);
 });
 
 test('in mistake mode no choice shows pinyin before answering, even after a miss', async ({ page }) => {

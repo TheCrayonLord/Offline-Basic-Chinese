@@ -258,7 +258,7 @@ const SCENES: Record<string, { sky: string; far: string; paint: Painter }> = {
   },
   market: {
     sky: mustardTint, far: redTint,
-    paint: () => sun(186, 72, 12) + hills(116, 10, PALE.red, 4)
+    paint: () => hills(116, 10, PALE.red, 4)   // no sun: the lantern string fills the sky, and signs cover the middle
       + house(10, 118, 70, 30, { roof: dusk, windows: 'square' }) + house(270, 118, 80, 32, { roof: red })
       + ground(146, paperDeep, 3)
       + lanterns(-10, 370, 24, 6, 7)
@@ -389,6 +389,14 @@ export function sceneArt(scene: string): string {
 }
 
 // ---------- signpost ----------
+
+/** Which side of the sky the sun or moon sits on in each scene, so the top sign board can point the other way. */
+const SKY_LIGHT: Record<string, 'left' | 'right'> = {
+  village: 'right', crossroads: 'left', garden: 'right', bazaar: 'right', riverside: 'left', city: 'left',
+};
+export function skyLightSide(scene: string): 'left' | 'right' | null {
+  return SKY_LIGHT[scene] ?? null;
+}
 
 /** The wooden post the sign boards hang on, with a grassy mound at its foot. */
 export function signpostArt(height = 220): string {
