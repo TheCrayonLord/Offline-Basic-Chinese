@@ -1,0 +1,30 @@
+import type { Word } from '../types';
+
+// Set 10: weather and body.
+export const SET10: Word[] = [
+  { id: 'tianqi', hanzi: '天气', pinyin: 'tiān qì', english: 'weather', set: 10, tags: ['weather'] },
+  { id: 'xiayu', hanzi: '下雨', pinyin: 'xià yǔ', english: 'to rain', set: 10, tags: ['weather'] },
+  { id: 'xue_snow', hanzi: '雪', pinyin: 'xuě', english: 'snow', set: 10, tags: ['weather'] },
+  { id: 'feng', hanzi: '风', pinyin: 'fēng', english: 'wind', set: 10, tags: ['weather'] },
+  { id: 'yin', hanzi: '阴', pinyin: 'yīn', english: 'cloudy; overcast', set: 10, tags: ['weather'] },
+  { id: 'taiyang', hanzi: '太阳', pinyin: 'tài yáng', english: 'sun', set: 10, tags: ['weather'] },
+  { id: 'leng', hanzi: '冷', pinyin: 'lěng', english: 'cold', set: 10, tags: ['weather', 'adjective'] },
+  { id: 're', hanzi: '热', pinyin: 'rè', english: 'hot', set: 10, tags: ['weather', 'adjective'] },
+  { id: 'chuan', hanzi: '穿', pinyin: 'chuān', english: 'to wear; to put on', set: 10, tags: ['verb', 'weather'] },
+  { id: 'shenti', hanzi: '身体', pinyin: 'shēn tǐ', english: 'body; health', set: 10, tags: ['body'] },
+  { id: 'tou', hanzi: '头', pinyin: 'tóu', english: 'head', set: 10, tags: ['body'] },
+  { id: 'yanjing', hanzi: '眼睛', pinyin: 'yǎn jing', english: 'eye; eyes', set: 10, tags: ['body'] },
+  { id: 'zui', hanzi: '嘴', pinyin: 'zuǐ', english: 'mouth', set: 10, tags: ['body'] },
+  { id: 'shou', hanzi: '手', pinyin: 'shǒu', english: 'hand', set: 10, tags: ['body'] },
+  { id: 'jiao_foot', hanzi: '脚', pinyin: 'jiǎo', english: 'foot', set: 10, tags: ['body'] },
+  { id: 'teng', hanzi: '疼', pinyin: 'téng', english: 'to hurt; sore', set: 10, tags: ['body'] },
+  { id: 'shengbing', hanzi: '生病', pinyin: 'shēng bìng', english: 'to get sick; to be ill', set: 10, tags: ['body'] },
+  { id: 'yao_medicine', hanzi: '药', pinyin: 'yào', english: 'medicine', set: 10, tags: ['body'] },
+  { id: 'xiuxi', hanzi: '休息', pinyin: 'xiū xi', english: 'to rest', set: 10, tags: ['body', 'verb'] },
+  { id: 'yundong', hanzi: '运动', pinyin: 'yùn dòng', english: 'sport; to exercise', set: 10, tags: ['body'] },
+  { id: 'paobu', hanzi: '跑步', pinyin: 'pǎo bù', english: 'to run; to jog', set: 10, tags: ['body', 'verb'] },
+  { id: 'youyong', hanzi: '游泳', pinyin: 'yóu yǒng', english: 'to swim', set: 10, tags: ['body', 'verb'] },
+  { id: 'xigua', hanzi: '西瓜', pinyin: 'xī guā', english: 'watermelon', set: 10, tags: ['food'], stall: { icon: 'watermelon', measure: '个', price: 12 } },
+  { id: 'bingqilin', hanzi: '冰淇淋', pinyin: 'bīng qí lín', english: 'ice cream', set: 10, tags: ['food'], stall: { icon: 'ice_cream', measure: '个', price: 5 } },
+  { id: 'zhou', hanzi: '粥', pinyin: 'zhōu', english: 'rice porridge; congee', set: 10, tags: ['food'], stall: { icon: 'congee', measure: '碗', price: 3 } },
+];

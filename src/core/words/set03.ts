@@ -1,0 +1,31 @@
+import type { Word } from '../types';
+
+// Set 3: numbers and money, with the stall's measure words.
+export const SET03: Word[] = [
+  { id: 'yi', hanzi: '一', pinyin: 'yī', english: 'one', set: 3, tags: ['number'] },
+  { id: 'er', hanzi: '二', pinyin: 'èr', english: 'two', set: 3, tags: ['number'] },
+  { id: 'liang', hanzi: '两', pinyin: 'liǎng', english: 'two (before a measure word)', set: 3, tags: ['number'] },
+  { id: 'san', hanzi: '三', pinyin: 'sān', english: 'three', set: 3, tags: ['number'] },
+  { id: 'si', hanzi: '四', pinyin: 'sì', english: 'four', set: 3, tags: ['number'] },
+  { id: 'wu', hanzi: '五', pinyin: 'wǔ', english: 'five', set: 3, tags: ['number'] },
+  { id: 'liu', hanzi: '六', pinyin: 'liù', english: 'six', set: 3, tags: ['number'] },
+  { id: 'qi', hanzi: '七', pinyin: 'qī', english: 'seven', set: 3, tags: ['number'] },
+  { id: 'ba', hanzi: '八', pinyin: 'bā', english: 'eight', set: 3, tags: ['number'] },
+  { id: 'jiu', hanzi: '九', pinyin: 'jiǔ', english: 'nine', set: 3, tags: ['number'] },
+  { id: 'shi_ten', hanzi: '十', pinyin: 'shí', english: 'ten', set: 3, tags: ['number'] },
+  { id: 'ling', hanzi: '零', pinyin: 'líng', english: 'zero', set: 3, tags: ['number'] },
+  { id: 'bai_hundred', hanzi: '百', pinyin: 'bǎi', english: 'hundred', set: 3, tags: ['number'] },
+  { id: 'qian_thousand', hanzi: '千', pinyin: 'qiān', english: 'thousand', set: 3, tags: ['number'] },
+  { id: 'kuai_money', hanzi: '块', pinyin: 'kuài', english: 'yuan (spoken unit of money)', set: 3, tags: ['money', 'measure'] },
+  { id: 'qian_money', hanzi: '钱', pinyin: 'qián', english: 'money', set: 3, tags: ['money'] },
+  { id: 'duoshao', hanzi: '多少', pinyin: 'duō shao', english: 'how many; how much', set: 3, tags: ['number', 'shopping'] },
+  { id: 'ji_howmany', hanzi: '几', pinyin: 'jǐ', english: 'how many (up to about ten)', set: 3, tags: ['number'] },
+  { id: 'ge', hanzi: '个', pinyin: 'gè', english: '(general measure word)', set: 3, tags: ['measure'] },
+  { id: 'wan_bowl', hanzi: '碗', pinyin: 'wǎn', english: 'a bowl of (measure word)', set: 3, tags: ['measure', 'food'] },
+  { id: 'bei', hanzi: '杯', pinyin: 'bēi', english: 'a cup of (measure word)', set: 3, tags: ['measure', 'drink'] },
+  { id: 'ping', hanzi: '瓶', pinyin: 'píng', english: 'a bottle of (measure word)', set: 3, tags: ['measure', 'drink'] },
+  { id: 'pan', hanzi: '盘', pinyin: 'pán', english: 'a plate of (measure word)', set: 3, tags: ['measure', 'food'] },
+  { id: 'ben', hanzi: '本', pinyin: 'běn', english: '(measure word for books)', set: 3, tags: ['measure'] },
+  { id: 'sui', hanzi: '岁', pinyin: 'suì', english: 'years old', set: 3, tags: ['number', 'time'] },
+  { id: 'chaofan', hanzi: '炒饭', pinyin: 'chǎo fàn', english: 'fried rice', set: 3, tags: ['food'], stall: { icon: 'fried_rice', measure: '盘', price: 10 } },
+];

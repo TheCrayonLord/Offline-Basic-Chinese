@@ -1,0 +1,32 @@
+import type { Word } from '../types';
+
+// Set 8: describing things.
+export const SET08: Word[] = [
+  { id: 'da', hanzi: '大', pinyin: 'dà', english: 'big', set: 8, tags: ['adjective'] },
+  { id: 'xiao', hanzi: '小', pinyin: 'xiǎo', english: 'small', set: 8, tags: ['adjective'] },
+  { id: 'duo', hanzi: '多', pinyin: 'duō', english: 'many; much', set: 8, tags: ['adjective'] },
+  { id: 'shao', hanzi: '少', pinyin: 'shǎo', english: 'few; little', set: 8, tags: ['adjective'] },
+  { id: 'gao', hanzi: '高', pinyin: 'gāo', english: 'tall; high', set: 8, tags: ['adjective'] },
+  { id: 'chang', hanzi: '长', pinyin: 'cháng', english: 'long', set: 8, tags: ['adjective'] },
+  { id: 'xin', hanzi: '新', pinyin: 'xīn', english: 'new', set: 8, tags: ['adjective'] },
+  { id: 'lao', hanzi: '老', pinyin: 'lǎo', english: 'old (of people)', set: 8, tags: ['adjective'] },
+  { id: 'kuai_fast', hanzi: '快', pinyin: 'kuài', english: 'fast; quick', set: 8, tags: ['adjective'] },
+  { id: 'man', hanzi: '慢', pinyin: 'màn', english: 'slow', set: 8, tags: ['adjective'] },
+  { id: 'piaoliang', hanzi: '漂亮', pinyin: 'piào liang', english: 'pretty; beautiful', set: 8, tags: ['adjective'] },
+  { id: 'mang', hanzi: '忙', pinyin: 'máng', english: 'busy', set: 8, tags: ['adjective'] },
+  { id: 'lei', hanzi: '累', pinyin: 'lèi', english: 'tired', set: 8, tags: ['adjective'] },
+  { id: 'dui', hanzi: '对', pinyin: 'duì', english: 'right; correct', set: 8, tags: ['adjective'] },
+  { id: 'cuo', hanzi: '错', pinyin: 'cuò', english: 'wrong; mistake', set: 8, tags: ['adjective'] },
+  { id: 'yanse', hanzi: '颜色', pinyin: 'yán sè', english: 'colour', set: 8, tags: ['adjective'] },
+  { id: 'hong', hanzi: '红', pinyin: 'hóng', english: 'red', set: 8, tags: ['adjective'] },
+  { id: 'bai_white', hanzi: '白', pinyin: 'bái', english: 'white', set: 8, tags: ['adjective'] },
+  { id: 'hei', hanzi: '黑', pinyin: 'hēi', english: 'black; dark', set: 8, tags: ['adjective'] },
+  { id: 'tai', hanzi: '太', pinyin: 'tài', english: 'too (much)', set: 8, tags: ['adjective'] },
+  { id: 'feichang', hanzi: '非常', pinyin: 'fēi cháng', english: 'extremely; unusually', set: 8, tags: ['adjective'] },
+  { id: 'ye', hanzi: '也', pinyin: 'yě', english: 'also; too', set: 8, tags: ['other'] },
+  { id: 'dou', hanzi: '都', pinyin: 'dōu', english: 'all; both', set: 8, tags: ['other'] },
+  { id: 'de', hanzi: '的', pinyin: 'de', english: "'s; of (links a describer to a noun)", set: 8, tags: ['other'] },
+  { id: 'zenmeyang', hanzi: '怎么样', pinyin: 'zěn me yàng', english: 'how is it?; how about', set: 8, tags: ['other'] },
+  { id: 'hongcha', hanzi: '红茶', pinyin: 'hóng chá', english: 'black tea (literally "red tea")', set: 8, tags: ['drink'], stall: { icon: 'black_tea', measure: '杯', price: 4 } },
+  { id: 'suannai', hanzi: '酸奶', pinyin: 'suān nǎi', english: 'yogurt', set: 8, tags: ['drink', 'food'], stall: { icon: 'yogurt', measure: '瓶', price: 4 } },
+];

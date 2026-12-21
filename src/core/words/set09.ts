@@ -1,0 +1,32 @@
+import type { Word } from '../types';
+
+// Set 9: shopping.
+export const SET09: Word[] = [
+  { id: 'mai_buy', hanzi: '买', pinyin: 'mǎi', english: 'to buy', set: 9, tags: ['shopping', 'verb'] },
+  { id: 'mai_sell', hanzi: '卖', pinyin: 'mài', english: 'to sell', set: 9, tags: ['shopping', 'verb'] },
+  { id: 'dongxi', hanzi: '东西', pinyin: 'dōng xi', english: 'things; stuff (objects)', set: 9, tags: ['shopping'] },
+  { id: 'gui', hanzi: '贵', pinyin: 'guì', english: 'expensive', set: 9, tags: ['shopping', 'adjective'] },
+  { id: 'pianyi', hanzi: '便宜', pinyin: 'pián yi', english: 'cheap', set: 9, tags: ['shopping', 'adjective'] },
+  { id: 'yigong', hanzi: '一共', pinyin: 'yī gòng', english: 'altogether; in total', set: 9, tags: ['shopping', 'money'] },
+  { id: 'xie_some', hanzi: '些', pinyin: 'xiē', english: 'some; a few', set: 9, tags: ['shopping', 'measure'] },
+  { id: 'jian', hanzi: '件', pinyin: 'jiàn', english: '(measure word for clothes and matters)', set: 9, tags: ['shopping', 'measure'] },
+  { id: 'hai', hanzi: '还', pinyin: 'hái', english: 'still; in addition', set: 9, tags: ['other'] },
+  { id: 'haishi', hanzi: '还是', pinyin: 'hái shi', english: 'or (in questions)', set: 9, tags: ['other'] },
+  { id: 'biede', hanzi: '别的', pinyin: 'bié de', english: 'other; something else', set: 9, tags: ['shopping'] },
+  { id: 'keyi', hanzi: '可以', pinyin: 'kě yǐ', english: 'may; to be allowed to', set: 9, tags: ['verb'] },
+  { id: 'zenme', hanzi: '怎么', pinyin: 'zěn me', english: 'how (in what way)', set: 9, tags: ['other'] },
+  { id: 'huan', hanzi: '换', pinyin: 'huàn', english: 'to change; to exchange', set: 9, tags: ['shopping', 'verb'] },
+  { id: 'song', hanzi: '送', pinyin: 'sòng', english: 'to give (as a gift); to deliver', set: 9, tags: ['shopping', 'verb'] },
+  { id: 'yifu', hanzi: '衣服', pinyin: 'yī fu', english: 'clothes', set: 9, tags: ['shopping'] },
+  { id: 'xie_shoe', hanzi: '鞋', pinyin: 'xié', english: 'shoe; shoes', set: 9, tags: ['shopping'] },
+  { id: 'shouji', hanzi: '手机', pinyin: 'shǒu jī', english: 'mobile phone', set: 9, tags: ['shopping'] },
+  { id: 'diannao', hanzi: '电脑', pinyin: 'diàn nǎo', english: 'computer', set: 9, tags: ['shopping'] },
+  { id: 'dianshi', hanzi: '电视', pinyin: 'diàn shì', english: 'television', set: 9, tags: ['shopping'] },
+  { id: 'shu', hanzi: '书', pinyin: 'shū', english: 'book', set: 9, tags: ['shopping', 'school'] },
+  { id: 'zhuozi', hanzi: '桌子', pinyin: 'zhuō zi', english: 'table; desk', set: 9, tags: ['shopping'] },
+  { id: 'yizi', hanzi: '椅子', pinyin: 'yǐ zi', english: 'chair', set: 9, tags: ['shopping'] },
+  { id: 'mianbao', hanzi: '面包', pinyin: 'miàn bāo', english: 'bread', set: 9, tags: ['food', 'shopping'], stall: { icon: 'bread', measure: '个', price: 4 } },
+  { id: 'chengzi', hanzi: '橙子', pinyin: 'chéng zi', english: 'orange (fruit)', set: 9, tags: ['food', 'shopping'], stall: { icon: 'orange', measure: '个', price: 2 } },
+  { id: 'guozhi', hanzi: '果汁', pinyin: 'guǒ zhī', english: 'fruit juice', set: 9, tags: ['drink', 'shopping'], stall: { icon: 'juice', measure: '杯', price: 6 } },
+  { id: 'chaomian', hanzi: '炒面', pinyin: 'chǎo miàn', english: 'fried noodles', set: 9, tags: ['food'], stall: { icon: 'fried_noodles', measure: '盘', price: 9 } },
+];

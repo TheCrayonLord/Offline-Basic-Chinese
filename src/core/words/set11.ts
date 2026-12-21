@@ -1,0 +1,31 @@
+import type { Word } from '../types';
+
+// Set 11: school and work.
+export const SET11: Word[] = [
+  { id: 'xuexiao', hanzi: '学校', pinyin: 'xué xiào', english: 'school', set: 11, tags: ['school', 'place'] },
+  { id: 'xuexi', hanzi: '学习', pinyin: 'xué xí', english: 'to study; to learn', set: 11, tags: ['school', 'verb'] },
+  { id: 'jiao_teach', hanzi: '教', pinyin: 'jiāo', english: 'to teach', set: 11, tags: ['school', 'verb'] },
+  { id: 'jiaoshi', hanzi: '教室', pinyin: 'jiào shì', english: 'classroom', set: 11, tags: ['school', 'place'] },
+  { id: 'ke', hanzi: '课', pinyin: 'kè', english: 'class; lesson', set: 11, tags: ['school'] },
+  { id: 'kaoshi', hanzi: '考试', pinyin: 'kǎo shì', english: 'exam; to take an exam', set: 11, tags: ['school'] },
+  { id: 'zuoye', hanzi: '作业', pinyin: 'zuò yè', english: 'homework', set: 11, tags: ['school'] },
+  { id: 'hanyu', hanzi: '汉语', pinyin: 'Hàn yǔ', english: 'Chinese (language)', set: 11, tags: ['school'] },
+  { id: 'zhongwen', hanzi: '中文', pinyin: 'Zhōng wén', english: 'Chinese (language, especially written)', set: 11, tags: ['school'] },
+  { id: 'zi', hanzi: '字', pinyin: 'zì', english: 'character; word', set: 11, tags: ['school'] },
+  { id: 'bi', hanzi: '笔', pinyin: 'bǐ', english: 'pen', set: 11, tags: ['school'] },
+  { id: 'wenti', hanzi: '问题', pinyin: 'wèn tí', english: 'question; problem', set: 11, tags: ['school'] },
+  { id: 'dong', hanzi: '懂', pinyin: 'dǒng', english: 'to understand', set: 11, tags: ['school', 'verb'] },
+  { id: 'yisi', hanzi: '意思', pinyin: 'yì si', english: 'meaning', set: 11, tags: ['school'] },
+  { id: 'gongzuo', hanzi: '工作', pinyin: 'gōng zuò', english: 'work; job; to work', set: 11, tags: ['work'] },
+  { id: 'shangban', hanzi: '上班', pinyin: 'shàng bān', english: 'to go to work', set: 11, tags: ['work', 'verb'] },
+  { id: 'gongsi', hanzi: '公司', pinyin: 'gōng sī', english: 'company; firm', set: 11, tags: ['work', 'place'] },
+  { id: 'shiqing', hanzi: '事情', pinyin: 'shì qing', english: 'matter; affair', set: 11, tags: ['work'] },
+  { id: 'zhunbei', hanzi: '准备', pinyin: 'zhǔn bèi', english: 'to prepare; to get ready', set: 11, tags: ['work', 'verb'] },
+  { id: 'kaishi', hanzi: '开始', pinyin: 'kāi shǐ', english: 'to begin; to start', set: 11, tags: ['work', 'verb'] },
+  { id: 'jieshao', hanzi: '介绍', pinyin: 'jiè shào', english: 'to introduce', set: 11, tags: ['work', 'verb'] },
+  { id: 'baozhi', hanzi: '报纸', pinyin: 'bào zhǐ', english: 'newspaper', set: 11, tags: ['work'] },
+  { id: 'weishenme', hanzi: '为什么', pinyin: 'wèi shén me', english: 'why', set: 11, tags: ['other'] },
+  { id: 'yinwei', hanzi: '因为', pinyin: 'yīn wèi', english: 'because', set: 11, tags: ['other'] },
+  { id: 'suoyi', hanzi: '所以', pinyin: 'suǒ yǐ', english: 'so; therefore', set: 11, tags: ['other'] },
+  { id: 'danshi', hanzi: '但是', pinyin: 'dàn shì', english: 'but', set: 11, tags: ['other'] },
+];

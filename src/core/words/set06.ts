@@ -1,0 +1,31 @@
+import type { Word } from '../types';
+
+// Set 6: places and directions.
+export const SET06: Word[] = [
+  { id: 'zhe', hanzi: '这', pinyin: 'zhè', english: 'this', set: 6, tags: ['place'] },
+  { id: 'na_that', hanzi: '那', pinyin: 'nà', english: 'that', set: 6, tags: ['place'] },
+  { id: 'na_which', hanzi: '哪', pinyin: 'nǎ', english: 'which', set: 6, tags: ['place'] },
+  { id: 'zher', hanzi: '这儿', pinyin: 'zhèr', english: 'here', set: 6, tags: ['place'] },
+  { id: 'nar_there', hanzi: '那儿', pinyin: 'nàr', english: 'there', set: 6, tags: ['place'] },
+  { id: 'nar_where', hanzi: '哪儿', pinyin: 'nǎr', english: 'where', set: 6, tags: ['place'] },
+  { id: 'zai', hanzi: '在', pinyin: 'zài', english: 'to be at; at', set: 6, tags: ['place', 'verb'] },
+  { id: 'li', hanzi: '里', pinyin: 'lǐ', english: 'in; inside', set: 6, tags: ['place'] },
+  { id: 'shang', hanzi: '上', pinyin: 'shàng', english: 'on; up; above', set: 6, tags: ['place'] },
+  { id: 'xia', hanzi: '下', pinyin: 'xià', english: 'under; down; below', set: 6, tags: ['place'] },
+  { id: 'qianmian', hanzi: '前面', pinyin: 'qián miàn', english: 'in front; ahead', set: 6, tags: ['place'] },
+  { id: 'houmian', hanzi: '后面', pinyin: 'hòu miàn', english: 'behind; at the back', set: 6, tags: ['place'] },
+  { id: 'zuobian', hanzi: '左边', pinyin: 'zuǒ bian', english: 'left (side)', set: 6, tags: ['place'] },
+  { id: 'youbian', hanzi: '右边', pinyin: 'yòu bian', english: 'right (side)', set: 6, tags: ['place'] },
+  { id: 'pangbian', hanzi: '旁边', pinyin: 'páng biān', english: 'beside; next to', set: 6, tags: ['place'] },
+  { id: 'waimian', hanzi: '外面', pinyin: 'wài miàn', english: 'outside', set: 6, tags: ['place'] },
+  { id: 'yuan_far', hanzi: '远', pinyin: 'yuǎn', english: 'far', set: 6, tags: ['place', 'adjective'] },
+  { id: 'jin_near', hanzi: '近', pinyin: 'jìn', english: 'near; close', set: 6, tags: ['place', 'adjective'] },
+  { id: 'lu', hanzi: '路', pinyin: 'lù', english: 'road; route', set: 6, tags: ['place', 'travel'] },
+  { id: 'qu', hanzi: '去', pinyin: 'qù', english: 'to go', set: 6, tags: ['verb', 'place'] },
+  { id: 'zou', hanzi: '走', pinyin: 'zǒu', english: 'to walk; to leave', set: 6, tags: ['verb', 'place'] },
+  { id: 'hui', hanzi: '回', pinyin: 'huí', english: 'to return; to go back', set: 6, tags: ['verb', 'place'] },
+  { id: 'zhu', hanzi: '住', pinyin: 'zhù', english: 'to live (somewhere); to stay', set: 6, tags: ['verb', 'place'] },
+  { id: 'fandian', hanzi: '饭店', pinyin: 'fàn diàn', english: 'restaurant', set: 6, tags: ['place', 'food'] },
+  { id: 'shangdian', hanzi: '商店', pinyin: 'shāng diàn', english: 'shop; store', set: 6, tags: ['place', 'shopping'] },
+  { id: 'yiyuan', hanzi: '医院', pinyin: 'yī yuàn', english: 'hospital', set: 6, tags: ['place', 'body'] },
+];
