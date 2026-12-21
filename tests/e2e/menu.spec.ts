@@ -33,13 +33,17 @@ test('word count counts met words', async ({ page }) => {
   await expect(page.getByTestId('word-count')).toHaveText(new RegExp(`2\\s*/\\s*${WORDS.length}`));
 });
 
-test('unregistered games show coming soon and are disabled', async ({ page }) => {
+test('unregistered games show coming soon and are disabled; falling is playable', async ({ page }) => {
   await page.goto('/language-practice/');
-  for (const g of ['falling', 'stall', 'journey']) {
+  for (const g of ['stall', 'journey']) {
     const card = page.locator(`[data-game=${g}]`);
     await expect(card).toBeDisabled();
     await expect(card).toContainText('Coming soon');
   }
+  const falling = page.locator('[data-game=falling]');
+  await expect(falling).toBeEnabled();
+  await expect(falling).not.toContainText('Coming soon');
+  await expect(falling).toContainText('Best 0');
 });
 
 test('settings persist across reload', async ({ page }) => {

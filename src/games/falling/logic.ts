@@ -126,7 +126,7 @@ function fail(s: FallState, word: Word, type: 'wrong' | 'landed'): { state: Fall
 
 export function tick(s: FallState, dtMs: number, deps: FallDeps): { state: FallState; events: FallEvent[] } {
   if (s.over) return { state: s, events: [] };
-  const dt = Math.min(Math.max(dtMs, 0), MAX_DT_MS);
+  const dt = Number.isFinite(dtMs) ? Math.min(Math.max(dtMs, 0), MAX_DT_MS) : 0;
 
   if (s.reveal) {
     const msLeft = s.reveal.msLeft - dt;
@@ -152,7 +152,7 @@ export function tap(s: FallState, dropId: number, deps: FallDeps): { state: Fall
   void deps;
   if (s.over || s.reveal || !s.prompt) return { state: s, events: [] };
   const drop = s.drops.find(d => d.id === dropId);
-  if (!drop) return { state: s, events: [] };
+  if (!drop || drop.y < 0) return { state: s, events: [] };
   const word = s.prompt.word;
 
   if (s.prompt.kind === 'teach') {

@@ -297,4 +297,24 @@ describe('falling logic', () => {
     expect(idle.state.prompt).toBeNull();
     expect(idle.state.drops).toEqual([]);
   });
+  test('tapping a drop still above the screen (y < 0) is ignored', () => {
+    const deps = makeDeps(single, { listening: true });
+    let s = spawned(startRun(deps), deps);
+    while (s.prompt?.kind !== 'tone') s = answerRight(s, deps).state;
+    const hidden = s.drops.find(d => d.y < 0)!;
+    expect(hidden).toBeDefined();
+    const r = tap(s, hidden.id, deps);
+    expect(r.events).toEqual([]);
+    expect(r.state).toBe(s);
+  });
+
+  test('a non-finite dt is treated as 0', () => {
+    const deps = makeDeps(multi);
+    const s = spawned(startRun(deps), deps);
+    for (const dt of [NaN, Infinity, -Infinity]) {
+      const r = tick(s, dt, deps);
+      expect(r.events).toEqual([]);
+      expect(r.state.drops.map(d => d.y)).toEqual(s.drops.map(d => d.y));
+    }
+  });
 });
