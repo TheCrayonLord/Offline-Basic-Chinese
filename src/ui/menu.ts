@@ -1,7 +1,8 @@
 import { art, type UiArt } from '../art/ui';
+import { soundHint } from '../core/audio';
 import { WORDS } from '../core/words';
 import type { Save } from '../core/types';
-import { hasScreen, type Screen, type ScreenName } from './router';
+import { hasScreen, type App, type Screen, type ScreenName } from './router';
 import { h, svg } from './dom';
 
 interface GameCard {
@@ -54,8 +55,37 @@ export const menuScreen: Screen = (root, app) => {
   const gear = h('button', { class: 'btn-icon btn-icon-paper', 'data-testid': 'open-settings', 'aria-label': 'Settings' }, svg(art('gear', 32)));
   gear.addEventListener('click', () => app.go('settings'));
 
+  const banner = h('div', { class: 'sound-banner-slot' });
+  const stopNote = soundNote(banner, app);
   root.append(h('main', { class: 'screen screen-menu', 'data-testid': 'menu-screen' },
     head,
+    banner,
     h('nav', { class: 'game-list', 'aria-label': 'Games' }, ...cards),
     h('footer', { class: 'menu-foot' }, wordsBtn, gear)));
+  return stopNote;
 };
+
+/** How long to wait for the voice list before saying there is no Chinese voice (it loads late on some devices). */
+const VOICE_WAIT_MS = 1500;
+
+/**
+ * Once ever, the first time the app runs without usable sound, the menu explains what that means.
+ * Remembered in the save as settings.soundHintSeen.
+ */
+function soundNote(slot: HTMLElement, app: App): () => void {
+  let timer = 0;
+  const show = () => {
+    const hint = soundHint(app.save);
+    if (!hint || app.save.settings.soundHintSeen) return;
+    app.update(s => ({ ...s, settings: { ...s.settings, soundHintSeen: true } }));
+    const ok = h('button', { class: 'btn btn-paper', 'data-testid': 'sound-banner-ok' }, 'Got it');
+    const panel = h('section', { class: 'panel sound-banner', 'data-testid': 'sound-banner', role: 'note' }, h('p', {}, hint), ok);
+    ok.addEventListener('click', () => panel.remove());
+    slot.replaceChildren(panel);
+  };
+  if (!app.save.settings.soundHintSeen) {
+    if (!app.save.settings.sound) show();
+    else timer = window.setTimeout(show, VOICE_WAIT_MS);
+  }
+  return () => window.clearTimeout(timer);
+}

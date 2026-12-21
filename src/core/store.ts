@@ -42,6 +42,8 @@ export function load(): Save {
   save.version = 1;
   const queued = isObj(rest.stall) ? rest.stall.toIntroduce : undefined;
   if (Array.isArray(queued) && queued.every(x => typeof x === 'string')) save.stall.toIntroduce = queued as string[];
+  const hintSeen = isObj(rest.settings) ? rest.settings.soundHintSeen : undefined;
+  if (typeof hintSeen === 'boolean') save.settings.soundHintSeen = hintSeen;
   // repair values of the right type but outside what the app can show
   const sets = save.openSets.filter((n): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 12);
   save.openSets = [...new Set([1, 2, 3, ...sets])];

@@ -34,7 +34,15 @@ export function startApp(root: HTMLElement, init: { save: Save; now(): number; r
       cleanup = undefined;
       root.replaceChildren();
       window.scrollTo(0, 0);
-      cleanup = screen(root, app);
+      try {
+        cleanup = screen(root, app);
+      } catch (err) {
+        // a screen that fails to mount must not leave a blank page: fall back to the menu
+        console.error(err);
+        const menu = screens.get('menu');
+        root.replaceChildren();
+        if (menu && menu !== screen) cleanup = menu(root, app);
+      }
     },
   };
   app.go(first);

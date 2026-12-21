@@ -25,5 +25,6 @@ export interface Save {
     toIntroduce?: string[] };  // bought word ids not yet introduced; the next normal day's first customers order one each
   journey: { stage: number; stars: number[] };  // stage = highest unlocked, 1-based
   fallingBest: number;
-  settings: { sound: boolean; pinyin: 'always' | 'mistake' | 'never' };
+  settings: { sound: boolean; pinyin: 'always' | 'mistake' | 'never';
+    soundHintSeen?: boolean };  // the menu has shown the "no usable sound" note once
 }

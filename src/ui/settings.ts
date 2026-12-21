@@ -1,6 +1,7 @@
 import { newSave, touchStreak } from '../core/progress';
 import type { Save } from '../core/types';
 import { art } from '../art/ui';
+import { soundHint } from '../core/audio';
 import type { Screen } from './router';
 import { h, svg, topBar } from './dom';
 
@@ -21,6 +22,7 @@ export const settingsScreen: Screen = (root, app) => {
 
   const render = () => {
     const { settings } = app.save;
+    const hint = soundHint(app.save);
 
     const sound = h('button', { class: 'switch', 'data-testid': 'sound-toggle', 'aria-pressed': String(settings.sound),
       'aria-label': 'Sound' }, h('span', { class: 'switch-knob' }));
@@ -53,7 +55,8 @@ export const settingsScreen: Screen = (root, app) => {
           h('span', { class: 'setting-text' },
             h('span', { class: 'setting-label' }, 'Sound'),
             h('span', { class: 'setting-hint' }, 'Spoken Chinese and sound effects')),
-          sound)),
+          sound),
+        ...(hint ? [h('p', { class: 'sound-hint', 'data-testid': 'sound-hint', role: 'note' }, hint)] : [])),
       h('section', { class: 'panel' },
         h('div', { class: 'setting-label' }, 'Show pinyin'),
         h('div', { class: 'setting-hint' }, 'Under characters in the games'),

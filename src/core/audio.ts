@@ -68,12 +68,55 @@ export function listening(save: Save): boolean {
   return save.settings.sound && canSpeak();
 }
 
+export const SOUND_OFF_HINT = 'Sound is off: listening tasks become reading, tone practice is skipped.';
+export const NO_VOICE_HINT = 'No Chinese voice found on this device: tone practice is skipped. '
+  + 'See Settings > Accessibility > Spoken Content > Voices.';
+
+/** Why spoken Chinese is not available, or null when it works. */
+export function soundHint(save: Save): string | null {
+  if (!save.settings.sound) return SOUND_OFF_HINT;
+  return canSpeak() ? null : NO_VOICE_HINT;
+}
+
+let speechUnlocked = false;
+
+/**
+ * Call inside a user gesture. Starts or resumes the AudioContext and, once, speaks a silent empty
+ * utterance so iOS lets later speech through. Returns true when both are done.
+ */
+export function unlockAudio(): boolean {
+  initAudio();
+  const s = synth();
+  if (!speechUnlocked) {
+    speechUnlocked = true;
+    try {
+      if (s && typeof SpeechSynthesisUtterance !== 'undefined') {
+        const u = new SpeechSynthesisUtterance('');
+        u.volume = 0;
+        s.speak(u);
+      }
+    } catch { /* never throws */ }
+  }
+  return !ctx || ctx.state === 'running';
+}
+
+const UNLOCK_EVENTS = ['touchend', 'click', 'pointerdown'] as const;
+
+/** Unlocks audio on the first taps (touchend and click are user activations on iOS; pointerdown is not). */
+export function installAudioUnlock(target: EventTarget): void {
+  const handler = () => {
+    if (unlockAudio()) for (const e of UNLOCK_EVENTS) target.removeEventListener(e, handler, true);
+  };
+  for (const e of UNLOCK_EVENTS) target.addEventListener(e, handler, true);
+}
+
 export function say(text: string, save: Save): void {
   try {
     if (!listening(save)) return;
     const s = synth();
     if (!s) return;
-    s.cancel();
+    // cancel() straight before speak() in the same tick can swallow the new utterance on iOS
+    if (s.speaking || s.pending) s.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'zh-CN';
     u.rate = 0.8;
