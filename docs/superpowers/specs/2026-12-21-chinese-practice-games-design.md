@@ -75,12 +75,18 @@ The owner chose to have all three in one app with a menu.
 ## Calls made by the designer (owner has seen 1–4 in conversation, not objected)
 
 1. Home Screen web app rather than native.
-2. Level: true beginner. Content is about 150 HSK 1 words, simplified,
-   with pinyin (tone marks) and English.
+2. Level: true beginner. Content is about 150 words, simplified, with
+   pinyin (tone marks) and English: mostly HSK 1, plus roughly 25 everyday
+   food and stall words outside it (面, 碗, 饺子, 包子 and similar) so the
+   stall has a real menu. HSK 1 is a guide, not a strict rule.
 3. Audio: the phone's built-in Chinese voice (Web Speech synthesis,
-   `zh-CN`). Cannot be tested here; needs a check on the real phone. If no
-   Chinese voice is present the app still plays, shows pinyin where it
-   would have spoken, and says so once.
+   `zh-CN`). Cannot be tested here; needs a check on the real phone.
+   Sound is the intended way to play, but silent play (muted, or no
+   Chinese voice found) must work: listening tasks are swapped for reading
+   tasks (see the character, choose the meaning or item), and tone tasks
+   are skipped entirely, never shown with the tone marks that would give
+   them away. Every Journey stage must be passable silent. The app says
+   once that tone practice needs sound.
 4. Progress saved on the phone only.
 5. Stack: TypeScript, Vite, no UI framework; DOM for menu and stall,
    canvas for falling characters. Vitest for logic, Playwright (iPhone
@@ -95,13 +101,27 @@ The owner chose to have all three in one app with a menu.
 **Words.** A single data file. Each word: id, characters, pinyin, English,
 tags (theme such as food/number/family/time/place/verb), and optional
 stall data (emoji icon, measure word, price) for items that can be
-ordered. Words are grouped into sets of about 10 that unlock in order.
+ordered. Words are grouped into 8 themed sets of about 19, matching the
+8 Journey stages; the first set is open from the start.
+
+**Unlocking and first meeting.** The core is the only authority on which
+words are in play. Two things open words: passing a Journey gatekeeper
+opens the next whole set, and buying a stall menu item opens that one
+word early. From the open words, the core introduces at most four new
+ones per session. A word is never tested cold. Its first appearance in
+any game is a taught one, inside the game rather than on a card: the
+character appears with its meaning or icon and is spoken, and the player
+makes the obvious move (in Falling, the new character falls slowly,
+labelled, as the only match; at the stall, the new menu button pulses
+with its icon and the first customer orders just that; on the Journey,
+a villager hands you the item and names it). Only after that does it
+enter normal play.
 
 **Progress.** Per word: a strength level 0–5, last seen, and next due.
 A correct use raises the level and pushes the due date out (minutes →
 1 day → 3 → 7 → 21 days); a miss drops it two levels and makes it due
 now. Each game asks the core "give me N words to use", and gets a mix of
-due words, weak words and at most two new ones per session. Stored in
+due words, weak words and at most four new ones per session. Stored in
 localStorage under one versioned key. Also stored: streak (days played),
 coins and stall upgrades, journey position, high scores, settings.
 
@@ -194,8 +214,8 @@ time, places, actions, city).
 
 ## Left to the builder
 
-- Exact word list and set order (must be HSK 1, about 150, with enough
-  food/number/measure words early for the stall).
+- Exact word list and set order (about 150, with enough food, number
+  and measure words in the first two sets for the stall).
 - Visual style, colours, animation, sound effects (synthesised, not
   files). Aim: warm, clean, readable characters at large size.
 - Exact timings, speeds, prices and scoring numbers; tune by playing.
@@ -215,4 +235,4 @@ time, places, actions, city).
   games play, and Chinese audio speaks.
 - Progress survives closing and reopening the app.
 - After a week of short daily sessions a beginner recognises, by sight
-  and by ear, the words in the first three sets.
+  and by ear, about 25 words.
