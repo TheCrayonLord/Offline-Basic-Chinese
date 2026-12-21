@@ -1,9 +1,22 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+/** Requests that left the app's own origin (data: and blob: URLs never touch the network). */
+const foreign = (urls: string[], baseURL: string): string[] => {
+  const own = new URL(baseURL).origin;
+  return urls.filter(u => /^https?:/i.test(u) && new URL(u).origin !== own);
+};
+
+/** Waits until the service worker controls the page, so offline loads really come from its cache. */
+async function controlled(page: Page): Promise<void> {
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) await page.reload();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+}
 
 test('loads, then reloads with the network off', async ({ page, context }) => {
   await page.goto('/language-practice/');
   await expect(page.locator('#app')).toContainText('学中文');
-  await page.evaluate(() => navigator.serviceWorker.ready);
+  await controlled(page);
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('#app')).toContainText('学中文');
@@ -29,17 +42,18 @@ async function openAllGames(page: import('@playwright/test').Page): Promise<void
 
 test('all three games start with the network off and make no requests', async ({ page, context, baseURL }) => {
   await page.goto('/language-practice/?test=1');
-  await page.evaluate(() => navigator.serviceWorker.ready);
-  await context.setOffline(true);
-  await page.reload();
-  await expect(page.getByTestId('menu-screen')).toBeVisible();
+  await controlled(page);
   const failed: string[] = [];
   const urls: string[] = [];
   page.on('requestfailed', r => failed.push(r.url()));
   page.on('request', r => urls.push(r.url()));
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByTestId('menu-screen')).toBeVisible();
   await openAllGames(page);
+  expect(urls.length).toBeGreaterThan(0);   // the listeners saw the offline reload itself
   expect(failed).toEqual([]);
-  expect(urls.filter(u => !u.startsWith(baseURL!))).toEqual([]);
+  expect(foreign(urls, baseURL!)).toEqual([]);
 });
 
 test('an online session makes no request outside the app origin', async ({ page, baseURL }) => {
@@ -50,7 +64,7 @@ test('an online session makes no request outside the app origin', async ({ page,
   await openAllGames(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
   expect(urls.length).toBeGreaterThan(0);
-  expect(urls.filter(u => !u.startsWith(baseURL!))).toEqual([]);
+  expect(foreign(urls, baseURL!)).toEqual([]);
 });
 
 test('progress survives closing and reopening', async ({ context }) => {
@@ -68,8 +82,8 @@ test('progress survives closing and reopening', async ({ context }) => {
 
 test('the service worker precache covers the manifest and icons', async ({ page, context }) => {
   await page.goto('/language-practice/');
-  await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.reload(); // let the worker take control of the page
+  await controlled(page);
+  expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await context.setOffline(true);
   const results = await page.evaluate(async () =>
     Promise.all(['manifest.webmanifest', 'icons/icon-180.png'].map(async p => (await fetch(p)).ok)));
