@@ -271,4 +271,42 @@ describe('orders', () => {
     const o = makeOrder(11, MENU, mulberry32(2), 'plain');
     expect(lineSum(o)).toBeGreaterThanOrEqual(1);
   });
+  test('maxItems: an order never has more items than the tray holds, and stays consistent', () => {
+    for (const kind of KINDS) {
+      for (let seed = 0; seed < 150; seed++) {
+        for (const max of [1, 2, 3, 6]) {
+          const o = makeOrder(11, MENU, mulberry32(seed), kind, max);
+          if (kind === 'greeting') continue;
+          expect(lineSum(o)).toBeLessThanOrEqual(max);
+          expect(o.lines.length).toBeGreaterThanOrEqual(1);
+          for (const l of o.lines) expect(l.qty).toBeGreaterThanOrEqual(1);
+          expect(o.total).toBe(priceTotal(o.lines));
+          for (const l of o.lines) {
+            expect(o.wordIds).toContain(l.wordId);
+            expect(o.text).toContain(WORD_BY_ID[l.wordId].hanzi);
+          }
+          if (kind === 'plain' || kind === 'paying') expect(o.text).toBe(plainText(o.lines, MENU));
+        }
+      }
+    }
+  });
+
+  test('maxItems: omitted leaves orders unchanged', () => {
+    expect(makeOrder(11, MENU, mulberry32(4), 'plain')).toEqual(makeOrder(11, MENU, mulberry32(4), 'plain', undefined));
+  });
+
+  test('maxItems 1 trims a big order to one line of one', () => {
+    let trimmed = 0;
+    for (let seed = 0; seed < 100; seed++) {
+      const o = makeOrder(11, MENU, mulberry32(seed), 'plain', 1);
+      expect(o.lines).toHaveLength(1); expect(o.lines[0].qty).toBe(1); trimmed++;
+    }
+    expect(trimmed).toBe(100);
+  });
+
+  test('negated sentence uses citation tones: bù yào', () => {
+    const o = makeOrder(11, MENU, mulberry32(3), 'negated');
+    expect(o.pinyin).toContain('bù yào');
+    expect(o.pinyin).not.toContain('bú');
+  });
 });

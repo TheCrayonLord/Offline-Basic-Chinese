@@ -40,6 +40,8 @@ export function load(): Save {
   const { words, ...rest } = parsed;
   const save = merge({ ...fresh, words: {} }, rest) as Save;
   save.version = 1;
+  const bought = isObj(rest.stall) ? rest.stall.lastBought : undefined;
+  if (typeof bought === 'string') save.stall.lastBought = bought;
   save.words = isObj(words)
     ? (Object.fromEntries(Object.entries(words).filter(([, v]) => validWordState(v))) as Save['words'])
     : {};

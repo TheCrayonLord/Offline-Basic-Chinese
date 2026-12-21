@@ -70,11 +70,27 @@ export function orderTotal(lines: Line[], menu: Word[]): number {
   return lines.reduce((s, l) => s + menu.find(m => m.id === l.wordId)!.stall!.price * l.qty, 0);
 }
 
-function randomLines(day: number, items: Word[], maxLines: number, rng: Rng): Line[] {
+/** Shrink lines to at most `max` items: lower quantities first, then drop trailing lines (keeps one line of 1+). */
+function fitLines(lines: Line[], max: number | undefined): Line[] {
+  const out = lines.map(l => ({ ...l }));
+  if (max === undefined) return out;
+  const cap = Math.max(1, Math.floor(max));
+  const sum = () => out.reduce((n, l) => n + l.qty, 0);
+  while (sum() > cap) {
+    let big = -1;
+    for (let i = 0; i < out.length; i++) if (out[i].qty > 1 && (big < 0 || out[i].qty > out[big].qty)) big = i;
+    if (big >= 0) out[big].qty--;
+    else if (out.length > 1) out.pop();
+    else break;
+  }
+  return out;
+}
+
+function randomLines(day: number, items: Word[], maxLines: number, rng: Rng, maxItems?: number): Line[] {
   const cap = day <= 2 ? 1 : day <= 6 ? 2 : 3;
   const maxQty = day <= 4 ? 3 : 5;
   const n = randInt(1, Math.max(1, Math.min(cap, maxLines, items.length)), rng);
-  return shuffle(items, rng).slice(0, n).map(w => ({ wordId: w.id, qty: randInt(1, maxQty, rng) }));
+  return fitLines(shuffle(items, rng).slice(0, n).map(w => ({ wordId: w.id, qty: randInt(1, maxQty, rng) })), maxItems);
 }
 
 /** Ids of vocabulary words for the given characters / phrases; unknown ones are skipped. */
@@ -109,8 +125,8 @@ function build(kind: CustomerKind, lines: Line[], menu: Word[], text: string, pi
   };
 }
 
-function plain(day: number, menu: Word[], rng: Rng, kind: 'plain' | 'paying' = 'plain'): Order {
-  const lines = randomLines(day, menu, 3, rng);
+function plain(day: number, menu: Word[], rng: Rng, kind: 'plain' | 'paying' = 'plain', maxItems?: number): Order {
+  const lines = randomLines(day, menu, 3, rng, maxItems);
   return build(kind, lines, menu, plainText(lines, menu), plainPinyin(lines, menu), []);
 }
 
@@ -127,32 +143,35 @@ function greeting(rng: Rng): Order {
   };
 }
 
-export function makeOrder(day: number, menu: Word[], rng: Rng, kind?: CustomerKind): Order {
+/** `maxItems`: the tray size; the order's total quantity never exceeds it. */
+export function makeOrder(day: number, menu: Word[], rng: Rng, kind?: CustomerKind, maxItems?: number): Order {
   let k: CustomerKind = kind ?? pick(kindsForDay(day), rng);
   if (menu.length === 0) return greeting(rng);
   if (k === 'negated' && menu.length < 2) k = 'plain';
+  if (k === 'family' && maxItems !== undefined && maxItems < 2) k = 'plain';
   switch (k) {
     case 'greeting': return greeting(rng);
     case 'paying': {
-      const o = plain(day, menu, rng, 'paying');
+      const o = plain(day, menu, rng, 'paying', maxItems);
       const paid = NOTES.find(n => n > o.total);
       if (paid === undefined) return { ...o, kind: 'plain' };
       return { ...o, paid, wordIds: unique([...o.wordIds, ...idsFor(['块'])]) };
     }
     case 'negated': {
-      const wanted = randomLines(day, shuffle(menu, rng).slice(0, Math.max(1, menu.length - 1)), 3, rng);
+      const wanted = randomLines(day, shuffle(menu, rng).slice(0, Math.max(1, menu.length - 1)), 3, rng, maxItems);
       const rest = menu.filter(m => !wanted.some(l => l.wordId === m.id));
       const no = pick(rest, rng);
       return build('negated', wanted, menu,
         `我要${plainText(wanted, menu)}，不要${no.hanzi}`,
-        `wǒ yào ${plainPinyin(wanted, menu)}, bú yào ${no.pinyin}`,
+        `wǒ yào ${plainPinyin(wanted, menu)}, bù yào ${no.pinyin}`,
         [no.id, ...idsFor(['我', '要', '不'])]);
     }
     case 'family': {
       const people = shuffle(FAMILY, rng).slice(0, 2);
       const per = people.map(() => randomLines(1, menu, 1, rng)[0]);
       const maxQty = day <= 4 ? 3 : 5;
-      per.forEach(l => { l.qty = Math.min(l.qty, maxQty); });
+      const each = maxItems === undefined ? maxQty : Math.min(maxQty, Math.max(1, Math.floor(maxItems / 2)));
+      per.forEach(l => { l.qty = Math.min(l.qty, each); });
       const merged: Line[] = [];
       for (const l of per) {
         const m = merged.find(x => x.wordId === l.wordId);
@@ -165,13 +184,13 @@ export function makeOrder(day: number, menu: Word[], rng: Rng, kind?: CustomerKi
     }
     case 'timed': {
       const hour = randInt(1, 12, rng);
-      const lines = randomLines(day, menu, 3, rng);
+      const lines = randomLines(day, menu, 3, rng, maxItems);
       const head = `${hour === 2 ? '两' : numToHanzi(hour)}点来，`;
       const headPinyin = `${numberPinyin(hour, true)} diǎn lái, `;
       return build('timed', lines, menu, head + plainText(lines, menu), headPinyin + plainPinyin(lines, menu),
         idsFor([...numberChars(hour, true), '点', '来']), { readyAt: hour });
     }
-    default: return plain(day, menu, rng);
+    default: return plain(day, menu, rng, 'plain', maxItems);
   }
 }
 

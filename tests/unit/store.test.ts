@@ -54,4 +54,11 @@ describe('store', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
     expect(() => persist(newSave())).not.toThrow();
   });
+  test('optional stall.lastBought round-trips and is absent by default', () => {
+    expect('lastBought' in load().stall).toBe(false);
+    const s = newSave(); s.stall.lastBought = 'jiaozi';
+    persist(s); expect(load().stall.lastBought).toBe('jiaozi');
+    localStorage.setItem('zh-games-v1', JSON.stringify({ ...s, stall: { ...s.stall, lastBought: 5 } }));
+    expect('lastBought' in load().stall).toBe(false);
+  });
 });
