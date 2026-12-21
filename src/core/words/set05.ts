@@ -1,0 +1,33 @@
+import type { Word } from '../types';
+
+// Set 5: time and dates.
+export const SET05: Word[] = [
+  { id: 'jintian', hanzi: '今天', pinyin: 'jīn tiān', english: 'today', set: 5, tags: ['time'] },
+  { id: 'mingtian', hanzi: '明天', pinyin: 'míng tiān', english: 'tomorrow', set: 5, tags: ['time'] },
+  { id: 'zuotian', hanzi: '昨天', pinyin: 'zuó tiān', english: 'yesterday', set: 5, tags: ['time'] },
+  { id: 'xianzai', hanzi: '现在', pinyin: 'xiàn zài', english: 'now', set: 5, tags: ['time'] },
+  { id: 'dian', hanzi: '点', pinyin: 'diǎn', english: "o'clock; a little", set: 5, tags: ['time'] },
+  { id: 'ban', hanzi: '半', pinyin: 'bàn', english: 'half', set: 5, tags: ['time', 'number'] },
+  { id: 'fenzhong', hanzi: '分钟', pinyin: 'fēn zhōng', english: 'minute', set: 5, tags: ['time'] },
+  { id: 'xiaoshi', hanzi: '小时', pinyin: 'xiǎo shí', english: 'hour', set: 5, tags: ['time'] },
+  { id: 'shijian', hanzi: '时间', pinyin: 'shí jiān', english: 'time', set: 5, tags: ['time'] },
+  { id: 'shihou', hanzi: '时候', pinyin: 'shí hou', english: '(the) time when; moment', set: 5, tags: ['time'] },
+  { id: 'zaoshang', hanzi: '早上', pinyin: 'zǎo shang', english: 'early morning', set: 5, tags: ['time'] },
+  { id: 'shangwu', hanzi: '上午', pinyin: 'shàng wǔ', english: 'morning (before noon)', set: 5, tags: ['time'] },
+  { id: 'zhongwu', hanzi: '中午', pinyin: 'zhōng wǔ', english: 'noon', set: 5, tags: ['time'] },
+  { id: 'xiawu', hanzi: '下午', pinyin: 'xià wǔ', english: 'afternoon', set: 5, tags: ['time'] },
+  { id: 'wanshang', hanzi: '晚上', pinyin: 'wǎn shang', english: 'evening', set: 5, tags: ['time'] },
+  { id: 'tian', hanzi: '天', pinyin: 'tiān', english: 'day; sky', set: 5, tags: ['time'] },
+  { id: 'xingqi', hanzi: '星期', pinyin: 'xīng qī', english: 'week', set: 5, tags: ['time'] },
+  { id: 'yue', hanzi: '月', pinyin: 'yuè', english: 'month; moon', set: 5, tags: ['time'] },
+  { id: 'hao_date', hanzi: '号', pinyin: 'hào', english: 'day of the month (spoken); number', set: 5, tags: ['time', 'number'] },
+  { id: 'ri', hanzi: '日', pinyin: 'rì', english: 'day of the month (written)', set: 5, tags: ['time'] },
+  { id: 'nian', hanzi: '年', pinyin: 'nián', english: 'year', set: 5, tags: ['time'] },
+  { id: 'qunian', hanzi: '去年', pinyin: 'qù nián', english: 'last year', set: 5, tags: ['time'] },
+  { id: 'shengri', hanzi: '生日', pinyin: 'shēng rì', english: 'birthday', set: 5, tags: ['time'] },
+  { id: 'yijing', hanzi: '已经', pinyin: 'yǐ jīng', english: 'already', set: 5, tags: ['time'] },
+  { id: 'mei_every', hanzi: '每', pinyin: 'měi', english: 'every; each', set: 5, tags: ['time'] },
+  { id: 'doujiang', hanzi: '豆浆', pinyin: 'dòu jiāng', english: 'soy milk', set: 5, tags: ['drink'], stall: { icon: 'soy_milk', measure: '杯', price: 2 } },
+  { id: 'yuebing', hanzi: '月饼', pinyin: 'yuè bing', english: 'mooncake', set: 5, tags: ['food', 'time'], stall: { icon: 'mooncake', measure: '个', price: 5 } },
+  { id: 'dangao', hanzi: '蛋糕', pinyin: 'dàn gāo', english: 'cake', set: 5, tags: ['food'], stall: { icon: 'cake', measure: '个', price: 15 } },
+];

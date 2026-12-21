@@ -1,0 +1,32 @@
+import type { Word } from '../types';
+
+// Set 4: family and people.
+export const SET04: Word[] = [
+  { id: 'baba', hanzi: '爸爸', pinyin: 'bà ba', english: 'dad; father', set: 4, tags: ['family'] },
+  { id: 'mama', hanzi: '妈妈', pinyin: 'mā ma', english: 'mum; mother', set: 4, tags: ['family'] },
+  { id: 'gege', hanzi: '哥哥', pinyin: 'gē ge', english: 'older brother', set: 4, tags: ['family'] },
+  { id: 'jiejie', hanzi: '姐姐', pinyin: 'jiě jie', english: 'older sister', set: 4, tags: ['family'] },
+  { id: 'didi', hanzi: '弟弟', pinyin: 'dì di', english: 'younger brother', set: 4, tags: ['family'] },
+  { id: 'meimei', hanzi: '妹妹', pinyin: 'mèi mei', english: 'younger sister', set: 4, tags: ['family'] },
+  { id: 'erzi', hanzi: '儿子', pinyin: 'ér zi', english: 'son', set: 4, tags: ['family'] },
+  { id: 'nuer', hanzi: '女儿', pinyin: 'nǚ ér', english: 'daughter', set: 4, tags: ['family'] },
+  { id: 'haizi', hanzi: '孩子', pinyin: 'hái zi', english: 'child', set: 4, tags: ['family'] },
+  { id: 'zhangfu', hanzi: '丈夫', pinyin: 'zhàng fu', english: 'husband', set: 4, tags: ['family'] },
+  { id: 'qizi', hanzi: '妻子', pinyin: 'qī zi', english: 'wife', set: 4, tags: ['family'] },
+  { id: 'yeye', hanzi: '爷爷', pinyin: 'yé ye', english: "grandpa (father's father)", set: 4, tags: ['family'] },
+  { id: 'nainai', hanzi: '奶奶', pinyin: 'nǎi nai', english: "grandma (father's mother)", set: 4, tags: ['family'] },
+  { id: 'pengyou', hanzi: '朋友', pinyin: 'péng you', english: 'friend', set: 4, tags: ['family'] },
+  { id: 'laoshi', hanzi: '老师', pinyin: 'lǎo shī', english: 'teacher', set: 4, tags: ['school', 'work'] },
+  { id: 'xuesheng', hanzi: '学生', pinyin: 'xué sheng', english: 'student', set: 4, tags: ['school'] },
+  { id: 'tongxue', hanzi: '同学', pinyin: 'tóng xué', english: 'classmate', set: 4, tags: ['school'] },
+  { id: 'yisheng', hanzi: '医生', pinyin: 'yī shēng', english: 'doctor', set: 4, tags: ['work', 'body'] },
+  { id: 'fuwuyuan', hanzi: '服务员', pinyin: 'fú wù yuán', english: 'waiter; waitress', set: 4, tags: ['work', 'food'] },
+  { id: 'tamen', hanzi: '他们', pinyin: 'tā men', english: 'they; them', set: 4, tags: ['other'] },
+  { id: 'nimen', hanzi: '你们', pinyin: 'nǐ men', english: 'you (plural)', set: 4, tags: ['other'] },
+  { id: 'shei', hanzi: '谁', pinyin: 'shéi', english: 'who', set: 4, tags: ['other'] },
+  { id: 'ai', hanzi: '爱', pinyin: 'ài', english: 'to love', set: 4, tags: ['verb', 'family'] },
+  { id: 'he_and', hanzi: '和', pinyin: 'hé', english: 'and; with', set: 4, tags: ['other'] },
+  { id: 'mao', hanzi: '猫', pinyin: 'māo', english: 'cat', set: 4, tags: ['family'] },
+  { id: 'gou', hanzi: '狗', pinyin: 'gǒu', english: 'dog', set: 4, tags: ['family'] },
+  { id: 'yu_fish', hanzi: '鱼', pinyin: 'yú', english: 'fish', set: 4, tags: ['food'], stall: { icon: 'fish_plate', measure: '盘', price: 15 } },
+];

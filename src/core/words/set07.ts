@@ -1,0 +1,32 @@
+import type { Word } from '../types';
+
+// Set 7: everyday verbs.
+export const SET07: Word[] = [
+  { id: 'you_have', hanzi: '有', pinyin: 'yǒu', english: 'to have; there is', set: 7, tags: ['verb'] },
+  { id: 'meiyou', hanzi: '没有', pinyin: 'méi yǒu', english: "not have; there isn't", set: 7, tags: ['verb'] },
+  { id: 'zuo_do', hanzi: '做', pinyin: 'zuò', english: 'to do; to make', set: 7, tags: ['verb'] },
+  { id: 'zuo_sit', hanzi: '坐', pinyin: 'zuò', english: 'to sit; to travel by', set: 7, tags: ['verb', 'travel'] },
+  { id: 'kan', hanzi: '看', pinyin: 'kàn', english: 'to look at; to watch; to read', set: 7, tags: ['verb'] },
+  { id: 'kanjian', hanzi: '看见', pinyin: 'kàn jiàn', english: 'to see', set: 7, tags: ['verb'] },
+  { id: 'ting', hanzi: '听', pinyin: 'tīng', english: 'to listen; to hear', set: 7, tags: ['verb'] },
+  { id: 'shuo', hanzi: '说', pinyin: 'shuō', english: 'to speak; to say', set: 7, tags: ['verb'] },
+  { id: 'du', hanzi: '读', pinyin: 'dú', english: 'to read aloud', set: 7, tags: ['verb', 'school'] },
+  { id: 'xie_write', hanzi: '写', pinyin: 'xiě', english: 'to write', set: 7, tags: ['verb', 'school'] },
+  { id: 'wen', hanzi: '问', pinyin: 'wèn', english: 'to ask', set: 7, tags: ['verb'] },
+  { id: 'shuijiao', hanzi: '睡觉', pinyin: 'shuì jiào', english: 'to sleep', set: 7, tags: ['verb'] },
+  { id: 'qichuang', hanzi: '起床', pinyin: 'qǐ chuáng', english: 'to get up (out of bed)', set: 7, tags: ['verb'] },
+  { id: 'xi_wash', hanzi: '洗', pinyin: 'xǐ', english: 'to wash', set: 7, tags: ['verb'] },
+  { id: 'kai', hanzi: '开', pinyin: 'kāi', english: 'to open; to drive', set: 7, tags: ['verb'] },
+  { id: 'dadianhua', hanzi: '打电话', pinyin: 'dǎ diàn huà', english: 'to make a phone call', set: 7, tags: ['verb'] },
+  { id: 'hui_can', hanzi: '会', pinyin: 'huì', english: 'to know how to (a skill); likely to', set: 7, tags: ['verb'] },
+  { id: 'neng', hanzi: '能', pinyin: 'néng', english: 'to be able to', set: 7, tags: ['verb'] },
+  { id: 'xihuan', hanzi: '喜欢', pinyin: 'xǐ huan', english: 'to like', set: 7, tags: ['verb'] },
+  { id: 'zhidao', hanzi: '知道', pinyin: 'zhī dào', english: 'to know (a fact)', set: 7, tags: ['verb'] },
+  { id: 'juede', hanzi: '觉得', pinyin: 'jué de', english: 'to feel; to think (that)', set: 7, tags: ['verb'] },
+  { id: 'gei', hanzi: '给', pinyin: 'gěi', english: 'to give; for', set: 7, tags: ['verb'] },
+  { id: 'zhao', hanzi: '找', pinyin: 'zhǎo', english: 'to look for; to give change', set: 7, tags: ['verb', 'shopping'] },
+  { id: 'deng', hanzi: '等', pinyin: 'děng', english: 'to wait', set: 7, tags: ['verb'] },
+  { id: 'wan_play', hanzi: '玩', pinyin: 'wán', english: 'to play; to have fun', set: 7, tags: ['verb'] },
+  { id: 'bangzhu', hanzi: '帮助', pinyin: 'bāng zhù', english: 'to help', set: 7, tags: ['verb'] },
+  { id: 'le', hanzi: '了', pinyin: 'le', english: '(marks a finished action or a change)', set: 7, tags: ['other'] },
+];

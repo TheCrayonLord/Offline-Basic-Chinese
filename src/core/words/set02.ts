@@ -1,0 +1,30 @@
+import type { Word } from '../types';
+
+// Set 2: food and drink. The first four stall words (面, 茶, 包子, 米饭) open the stall on day one,
+// so they use only the day-one measure words 个, 碗 and 杯.
+export const SET02: Word[] = [
+  { id: 'chi', hanzi: '吃', pinyin: 'chī', english: 'to eat', set: 2, tags: ['verb', 'food'] },
+  { id: 'he_drink', hanzi: '喝', pinyin: 'hē', english: 'to drink', set: 2, tags: ['verb', 'drink'] },
+  { id: 'yao', hanzi: '要', pinyin: 'yào', english: 'to want; will', set: 2, tags: ['verb', 'shopping'] },
+  { id: 'xiang', hanzi: '想', pinyin: 'xiǎng', english: 'would like to; to think; to miss', set: 2, tags: ['verb'] },
+  { id: 'lai', hanzi: '来', pinyin: 'lái', english: 'to come', set: 2, tags: ['verb'] },
+  { id: 'mian', hanzi: '面', pinyin: 'miàn', english: 'noodles', set: 2, tags: ['food'], stall: { icon: 'noodles', measure: '碗', price: 8 } },
+  { id: 'cha', hanzi: '茶', pinyin: 'chá', english: 'tea', set: 2, tags: ['drink'], stall: { icon: 'tea', measure: '杯', price: 3 } },
+  { id: 'baozi', hanzi: '包子', pinyin: 'bāo zi', english: 'steamed bun', set: 2, tags: ['food'], stall: { icon: 'steamed_bun', measure: '个', price: 2 } },
+  { id: 'mifan', hanzi: '米饭', pinyin: 'mǐ fàn', english: 'cooked rice', set: 2, tags: ['food'], stall: { icon: 'rice_bowl', measure: '碗', price: 2 } },
+  { id: 'jiaozi', hanzi: '饺子', pinyin: 'jiǎo zi', english: 'dumplings', set: 2, tags: ['food'], stall: { icon: 'dumplings', measure: '盘', price: 10 } },
+  { id: 'huntun', hanzi: '馄饨', pinyin: 'hún tun', english: 'wonton soup', set: 2, tags: ['food'], stall: { icon: 'wontons', measure: '碗', price: 7 } },
+  { id: 'tang', hanzi: '汤', pinyin: 'tāng', english: 'soup', set: 2, tags: ['food'], stall: { icon: 'soup', measure: '碗', price: 6 } },
+  { id: 'jidan', hanzi: '鸡蛋', pinyin: 'jī dàn', english: 'egg', set: 2, tags: ['food'], stall: { icon: 'egg', measure: '个', price: 1 } },
+  { id: 'pingguo', hanzi: '苹果', pinyin: 'píng guǒ', english: 'apple', set: 2, tags: ['food'], stall: { icon: 'apple', measure: '个', price: 3 } },
+  { id: 'shui', hanzi: '水', pinyin: 'shuǐ', english: 'water', set: 2, tags: ['drink'], stall: { icon: 'water_bottle', measure: '瓶', price: 2 } },
+  { id: 'kafei', hanzi: '咖啡', pinyin: 'kā fēi', english: 'coffee', set: 2, tags: ['drink'], stall: { icon: 'coffee', measure: '杯', price: 12 } },
+  { id: 'niunai', hanzi: '牛奶', pinyin: 'niú nǎi', english: 'milk', set: 2, tags: ['drink'], stall: { icon: 'milk', measure: '杯', price: 5 } },
+  { id: 'kele', hanzi: '可乐', pinyin: 'kě lè', english: 'cola', set: 2, tags: ['drink'], stall: { icon: 'cola', measure: '瓶', price: 4 } },
+  { id: 'pijiu', hanzi: '啤酒', pinyin: 'pí jiǔ', english: 'beer', set: 2, tags: ['drink'], stall: { icon: 'beer', measure: '瓶', price: 6 } },
+  { id: 'cai', hanzi: '菜', pinyin: 'cài', english: 'dish (of food); vegetable', set: 2, tags: ['food'] },
+  { id: 'shuiguo', hanzi: '水果', pinyin: 'shuǐ guǒ', english: 'fruit', set: 2, tags: ['food'] },
+  { id: 'beizi', hanzi: '杯子', pinyin: 'bēi zi', english: 'cup; glass', set: 2, tags: ['drink', 'other'] },
+  { id: 'haochi', hanzi: '好吃', pinyin: 'hǎo chī', english: 'tasty; delicious', set: 2, tags: ['food', 'adjective'] },
+  { id: 'e', hanzi: '饿', pinyin: 'è', english: 'hungry', set: 2, tags: ['food', 'adjective'] },
+];
