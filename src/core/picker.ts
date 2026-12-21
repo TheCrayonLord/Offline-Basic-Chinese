@@ -20,6 +20,32 @@ function sortedBy(words: Word[], rng: Rng, key: (w: Word) => number): Word[] {
     .map(x => x.w);
 }
 
+/**
+ * A 'check' pick (a never-met word from sets 1–3) answered right the first time was already known:
+ * give its slot in the new-word budget back, so the limit only counts words that need learning.
+ */
+export function refundNew(session: Session): void {
+  session.newCount = Math.max(0, session.newCount - 1);
+}
+
+/**
+ * Tracks which picks were 'check' picks so a first right answer can refund the new-word budget.
+ * Call `picked` with each batch of picks and `answered` once per answer.
+ */
+export function checkRefunder(session: Session) {
+  const pending = new Set<string>();
+  return {
+    picked(picks: Pick[]): Pick[] {
+      for (const p of picks) if (p.mode === 'check') pending.add(p.word.id);
+      return picks;
+    },
+    answered(wordId: string, correct: boolean): void {
+      if (!pending.delete(wordId)) return;
+      if (correct) refundNew(session);
+    },
+  };
+}
+
 export function pickWords(save: Save, session: Session, n: number, now: number, rng: Rng,
   filter: (w: Word) => boolean = () => true): Pick[] {
   const pool = WORDS.filter(w => isOpen(save, w) && filter(w));

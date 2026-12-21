@@ -31,6 +31,10 @@ function withWord(save: Save, id: string, state: WordState): Save {
 
 export function record(save: Save, wordId: string, correct: boolean, now: number): Save {
   const prev = save.words[wordId];
+  // A right answer on a word that is not due yet is practice, not proof of memory: no level gain.
+  if (prev && correct && now < prev.due) {
+    return withWord(save, wordId, { ...prev, seen: prev.seen + 1, lastSeen: now });
+  }
   let level: Level;
   let taught: boolean;
   if (!prev) {

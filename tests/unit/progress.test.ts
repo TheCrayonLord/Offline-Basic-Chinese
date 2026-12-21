@@ -33,14 +33,25 @@ describe('progress', () => {
     expect(s.words[SET5_ID]).toMatchObject({ level: 0, taught: true, due: T });
     s = record(s, SET5_ID, true, T); expect(s.words[SET5_ID].level).toBe(1);
     expect(s.words[SET5_ID].due).toBe(T + 600_000);
-    for (let i = 0; i < 9; i++) s = record(s, SET5_ID, true, T);
-    expect(s.words[SET5_ID].level).toBe(5); expect(s.words[SET5_ID].due).toBe(T + 21 * DAY);
+    let now = T;
+    for (let i = 0; i < 9; i++) { now = s.words[SET5_ID].due; s = record(s, SET5_ID, true, now); }
+    expect(s.words[SET5_ID].level).toBe(5); expect(s.words[SET5_ID].due).toBe(now + 21 * DAY);
   });
   test('a never-met set 5 word answered without teaching starts from level 0', () => {
     const right = record(newSave(), SET5_ID, true, T).words[SET5_ID];
     expect(right).toMatchObject({ level: 1, taught: true, due: T + 600_000 });
     const wrong = record(newSave(), SET5_ID, false, T).words[SET5_ID];
     expect(wrong).toMatchObject({ level: 0, taught: true, due: T });
+  });
+  test('a right answer before the word is due counts as seen but gains no level', () => {
+    let s = record(newSave(), SET1_ID, true, T);            // level 3, due T + 3 days
+    const before = s.words[SET1_ID];
+    s = record(s, SET1_ID, true, T + DAY);
+    expect(s.words[SET1_ID]).toEqual({ ...before, seen: 2, lastSeen: T + DAY });
+    s = record(s, SET1_ID, true, T + 3 * DAY);              // due now: climbs
+    expect(s.words[SET1_ID]).toMatchObject({ level: 4, due: T + 3 * DAY + 7 * DAY, seen: 3 });
+    s = record(s, SET1_ID, false, T + 3 * DAY + 1);         // wrong before due still drops
+    expect(s.words[SET1_ID]).toMatchObject({ level: 2, due: T + 3 * DAY + 1 });
   });
   test('a miss drops two levels, not below zero, and is due now', () => {
     let s = record(newSave(), SET1_ID, true, T);            // level 3

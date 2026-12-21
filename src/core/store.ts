@@ -7,7 +7,7 @@ type Json = Record<string, unknown>;
 const isObj = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 function validWordState(v: unknown): boolean {
-  return isObj(v) && typeof v.level === 'number' && v.level >= 0 && v.level <= 5
+  return isObj(v) && typeof v.level === 'number' && Number.isInteger(v.level) && v.level >= 0 && v.level <= 5
     && typeof v.seen === 'number' && typeof v.lastSeen === 'number'
     && typeof v.due === 'number' && typeof v.taught === 'boolean';
 }
@@ -42,6 +42,12 @@ export function load(): Save {
   save.version = 1;
   const queued = isObj(rest.stall) ? rest.stall.toIntroduce : undefined;
   if (Array.isArray(queued) && queued.every(x => typeof x === 'string')) save.stall.toIntroduce = queued as string[];
+  // repair values of the right type but outside what the app can show
+  const sets = save.openSets.filter((n): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 12);
+  save.openSets = [...new Set([1, 2, 3, ...sets])];
+  const stage = save.journey.stage;
+  save.journey.stage = Number.isInteger(stage) ? Math.min(12, Math.max(1, stage)) : 1;
+  if (!['always', 'mistake', 'never'].includes(save.settings.pinyin)) save.settings.pinyin = 'mistake';
   save.words = isObj(words)
     ? (Object.fromEntries(Object.entries(words).filter(([, v]) => validWordState(v))) as Save['words'])
     : {};

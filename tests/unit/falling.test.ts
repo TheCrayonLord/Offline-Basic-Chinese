@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { isSingleSyllable, toneOf, toneVariants } from '../../src/core/hanzi';
+import { isSingleSyllable, TONE_AMBIGUOUS, toneOf, toneSafe, toneVariants } from '../../src/core/hanzi';
 import { mulberry32, type Pick, type PickMode } from '../../src/core/picker';
 import type { Word } from '../../src/core/types';
 import { WORDS } from '../../src/core/words';
 import { startRun, tap, tick, type FallDeps, type FallEvent, type FallState } from '../../src/games/falling/logic';
 
-const single = WORDS.filter(isSingleSyllable);
+const single = WORDS.filter(toneSafe);
 const multi = WORDS.filter(w => !isSingleSyllable(w));
 const pick = (word: Word, mode: PickMode = 'normal'): Pick => ({ word, mode });
 
@@ -165,6 +165,18 @@ describe('falling logic', () => {
     // same-lane drops never overlap
     for (const a of s.drops) for (const b of s.drops) {
       if (a !== b && a.lane === b.lane) expect(Math.abs(a.y - b.y)).toBeGreaterThanOrEqual(0.18);
+    }
+  });
+
+  test('a tone-ambiguous character (教, 长, 好, 一, 不 …) is never a tone prompt', () => {
+    const risky = WORDS.filter(w => isSingleSyllable(w) && TONE_AMBIGUOUS.has(w.hanzi));
+    expect(risky.length).toBeGreaterThan(5);
+    for (const word of risky) {
+      const deps = makeDeps([single[0], single[1], word]);
+      let s = spawned(startRun(deps), deps);
+      s = answerRight(s, deps).state;
+      s = answerRight(s, deps).state;
+      expect(s.prompt).toMatchObject({ kind: 'meaning', word: { id: word.id } });
     }
   });
 

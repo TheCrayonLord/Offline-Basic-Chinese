@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { distractors, mulberry32, pickWords } from '../../src/core/picker';
+import { checkRefunder, distractors, mulberry32, pickWords, refundNew } from '../../src/core/picker';
 import { newSave, openSet, record } from '../../src/core/progress';
 import { WORDS, WORD_BY_ID } from '../../src/core/words';
 
@@ -28,12 +28,12 @@ describe('pickWords', () => {
     let s = record(newSave(), a, true, T);          // level 3, due in 3 days
     s = record(s, b, false, T);                      // level 0, due now
     s = record(s, c, true, T);
-    s = record(s, c, true, T);                       // level 4
+    s = record(s, c, true, T + 3 * DAY);             // level 4, due T + 10 days
     const picks = pickWords(s, { newCount: 6 }, 3, T + 100 * DAY, rng);
     expect(picks.map(p => p.word.id).sort()).toEqual([a, b, c].sort());
     const one = pickWords(s, { newCount: 6 }, 1, T + 100 * DAY, rng);
     expect(one[0].word.id).toBe(b);
-    const notDue = pickWords(s, { newCount: 6 }, 3, T, rng);   // only b due; others fill after
+    const notDue = pickWords(s, { newCount: 6 }, 3, T + 3 * DAY, rng);   // b and a due, c not; others fill after
     expect(notDue).toHaveLength(3);
   });
   test('no more than six new words per session', () => {
@@ -67,6 +67,34 @@ describe('pickWords', () => {
     const s = newSave(); const before = JSON.stringify(s);
     pickWords(s, { newCount: 0 }, 6, T, rng);
     expect(JSON.stringify(s)).toBe(before);
+  });
+});
+
+describe('new-word budget refund', () => {
+  test('refundNew gives one slot back, never below zero', () => {
+    const session = { newCount: 2 };
+    refundNew(session); expect(session.newCount).toBe(1);
+    refundNew(session); refundNew(session); expect(session.newCount).toBe(0);
+  });
+  test('checkRefunder refunds only a check pick answered right the first time', () => {
+    const session = { newCount: 0 };
+    const ref = checkRefunder(session);
+    const picks = ref.picked(pickWords(newSave(), session, 3, T, rng));
+    expect(picks.every(p => p.mode === 'check')).toBe(true);
+    expect(session.newCount).toBe(3);
+    ref.answered(picks[0].word.id, true); expect(session.newCount).toBe(2);
+    ref.answered(picks[0].word.id, true); expect(session.newCount).toBe(2);     // only the first answer counts
+    ref.answered(picks[1].word.id, false); expect(session.newCount).toBe(2);    // missed: it needs learning
+    ref.answered(picks[1].word.id, true); expect(session.newCount).toBe(2);
+    ref.answered('not-picked', true); expect(session.newCount).toBe(2);
+  });
+  test('teach picks never refund', () => {
+    const session = { newCount: 0 };
+    const ref = checkRefunder(session);
+    const s = openSet({ ...newSave(), openSets: [] }, 5);
+    const picks = ref.picked(pickWords(s, session, 2, T, rng));
+    for (const p of picks) ref.answered(p.word.id, true);
+    expect(session.newCount).toBe(2);
   });
 });
 

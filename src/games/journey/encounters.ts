@@ -1,4 +1,4 @@
-import { isSingleSyllable, toneOf, toneVariants } from '../../core/hanzi';
+import { toneOf, toneSafe, toneVariants } from '../../core/hanzi';
 import type { Pick, Rng } from '../../core/picker';
 import { openSet } from '../../core/progress';
 import { shuffle } from '../../core/rng';
@@ -91,7 +91,7 @@ export function buildStage(_stage: StageDef, deps: JourneyDeps): Encounter[] {
   const target = (): Word => words[next++ % words.length];
 
   const singles: Word[] = [];
-  for (const p of picks) if (isSingleSyllable(p.word) && !singles.some(s => s.id === p.word.id)) singles.push(p.word);
+  for (const p of picks) if (toneSafe(p.word) && !singles.some(s => s.id === p.word.id)) singles.push(p.word);
   const bridge = deps.listening && singles.length >= 3;
 
   const kinds: (Basic | 'toneBridge')[] = [...BASIC, bridge ? 'toneBridge' : 'signpost', BASIC[Math.floor(rng() * BASIC.length)]];

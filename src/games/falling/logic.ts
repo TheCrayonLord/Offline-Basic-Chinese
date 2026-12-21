@@ -1,4 +1,4 @@
-import { isSingleSyllable, toneOf, toneVariants } from '../../core/hanzi';
+import { toneOf, toneSafe, toneVariants } from '../../core/hanzi';
 import type { Pick, Rng } from '../../core/picker';
 import { shuffle } from '../../core/rng';
 import type { Word } from '../../core/types';
@@ -82,7 +82,7 @@ function spawn(s: FallState, deps: FallDeps): FallState {
 
   const count = s.spawned + 1;
   const spawned = count;
-  if (count % 3 === 0 && deps.listening && isSingleSyllable(word)) {
+  if (count % 3 === 0 && deps.listening && toneSafe(word)) {
     const variants = toneVariants(word.pinyin);
     const right = toneOf(word.pinyin) - 1;
     const order = shuffle([0, 1, 2, 3], deps.rng);

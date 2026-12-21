@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { isSingleSyllable, toneVariants } from '../../src/core/hanzi';
+import { isSingleSyllable, TONE_AMBIGUOUS, toneSafe, toneVariants } from '../../src/core/hanzi';
 import { mulberry32, type Pick, type PickMode } from '../../src/core/picker';
 import { newSave } from '../../src/core/progress';
 import type { Save, Word } from '../../src/core/types';
@@ -26,7 +26,7 @@ function makeDeps(opts: { words?: Word[]; modes?: PickMode[]; listening?: boolea
 /** Four single-syllable words then four others from one set, so a toneBridge is possible. */
 const richSet = (set: number) => {
   const inSet = WORDS.filter(w => w.set === set);
-  return [...inSet.filter(isSingleSyllable).slice(0, 4), ...inSet.filter(w => !isSingleSyllable(w)).slice(0, 4)];
+  return [...inSet.filter(toneSafe).slice(0, 4), ...inSet.filter(w => !isSingleSyllable(w)).slice(0, 4)];
 };
 const stage = (n: number) => STAGES[n - 1];
 
@@ -121,6 +121,20 @@ describe('buildStage', () => {
         expect([...s.planks].sort()).toEqual([...toneVariants(s.word.pinyin)].sort());
         expect(s.planks[s.answer]).toBe(s.word.pinyin);
       }
+    }
+  });
+
+  test('a toneBridge never uses a tone-ambiguous character', () => {
+    const risky = WORDS.filter(w => isSingleSyllable(w) && TONE_AMBIGUOUS.has(w.hanzi));
+    const safe = WORDS.filter(toneSafe);
+    for (const seed of SEEDS) {
+      // mostly risky singles: either no bridge, or a bridge built only from the safe ones
+      const words = [...risky.slice(seed % 5, seed % 5 + 5), ...safe.slice(seed % 7, seed % 7 + 3)];
+      for (const e of buildStage(stage(3), makeDeps({ words, seed }))) {
+        if (e.type === 'toneBridge') for (const st of e.steps) expect(TONE_AMBIGUOUS.has(st.word.hanzi)).toBe(false);
+      }
+      const onlyRisky = buildStage(stage(3), makeDeps({ words: risky.slice(0, 8), seed }));
+      expect(onlyRisky.some(e => e.type === 'toneBridge')).toBe(false);
     }
   });
 

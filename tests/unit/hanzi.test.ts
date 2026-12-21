@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { toneOf, toneVariants, isSingleSyllable, numToHanzi, quantity } from '../../src/core/hanzi';
+import { toneOf, toneSafe, toneVariants, isSingleSyllable, numToHanzi, quantity } from '../../src/core/hanzi';
 import type { Word } from '../../src/core/types';
 
 const w = (hanzi: string, pinyin: string): Word => ({ id: 'x', hanzi, pinyin, english: 'x', set: 1, tags: [] });
@@ -28,5 +28,11 @@ describe('hanzi helpers', () => {
   test('quantity uses 两 only for exactly two', () => {
     expect(quantity(1,'碗')).toBe('一碗'); expect(quantity(2,'碗')).toBe('两碗');
     expect(quantity(12,'杯')).toBe('十二杯'); expect(quantity(20,'个')).toBe('二十个');
+  });
+
+  test('toneSafe: one syllable and not in TONE_AMBIGUOUS', () => {
+    expect(toneSafe(w('水', 'shuǐ'))).toBe(true);
+    expect(toneSafe(w('吗', 'ma'))).toBe(false);
+    for (const h of ['教', '长', '还', '都', '少', '好', '要', '看', '一', '不', '喂']) expect(toneSafe(w(h, 'hǎo'))).toBe(false);
   });
 });

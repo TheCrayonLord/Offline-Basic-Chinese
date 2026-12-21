@@ -68,4 +68,24 @@ describe('store', () => {
     localStorage.setItem('zh-games-v1', JSON.stringify({ ...s, stall: { ...s.stall, lastBought: 'jiaozi' } }));
     expect('lastBought' in load().stall).toBe(false); expect('toIntroduce' in load().stall).toBe(false);
   });
+  test('repairs out-of-range values on load', () => {
+    const s = newSave();
+    localStorage.setItem('zh-games-v1', JSON.stringify({
+      ...s, openSets: [5, 'x', 0, 13, 2.5, 5, 4], journey: { stage: 40, stars: [] }, settings: { sound: true, pinyin: 'sometimes' },
+    }));
+    const got = load();
+    expect([...got.openSets].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5]);
+    expect(got.journey.stage).toBe(12);
+    expect(got.settings.pinyin).toBe('mistake');
+    localStorage.setItem('zh-games-v1', JSON.stringify({ ...s, openSets: [], journey: { stage: 0, stars: [] } }));
+    expect(load().openSets).toEqual([1, 2, 3]); expect(load().journey.stage).toBe(1);
+    localStorage.setItem('zh-games-v1', JSON.stringify({ ...s, journey: { stage: 2.5, stars: [] } }));
+    expect(load().journey.stage).toBe(1);
+  });
+  test('a word state with a non-integer or out-of-range level is dropped', () => {
+    const good = record(newSave(), SET1_ID, true, T).words[SET1_ID];
+    localStorage.setItem('zh-games-v1', JSON.stringify({ ...newSave(), words: {
+      a: { ...good, level: 2.5 }, b: { ...good, level: 6 }, c: { ...good, level: -1 }, [SET1_ID]: good } }));
+    expect(load().words).toEqual({ [SET1_ID]: good });
+  });
 });

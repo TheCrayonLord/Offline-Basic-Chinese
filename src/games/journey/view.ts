@@ -1,7 +1,7 @@
 import { mapArt, mapNodeArt, pennantArt, type NodeState } from '../../art/journey';
 import { art } from '../../art/ui';
 import { listening, say, sfx } from '../../core/audio';
-import { distractors, pickWords, type Pick, type Session } from '../../core/picker';
+import { checkRefunder, distractors, pickWords, type Pick, type Session } from '../../core/picker';
 import { markTaught, record } from '../../core/progress';
 import type { Word } from '../../core/types';
 import { WORD_BY_ID } from '../../core/words';
@@ -172,7 +172,7 @@ function showEmpty(root: HTMLElement, def: StageDef, toMap: () => void): void {
   root.replaceChildren(h('main', { class: 'screen screen-journey', 'data-testid': 'journey-screen' }, bar,
     h('section', { class: 'panel' },
       h('h2', { class: 'dialog-title' }, 'No words here yet'),
-      h('p', { class: 'dialog-text' }, 'Open this word set from the Words page, then come back.'),
+      h('p', { class: 'dialog-text' }, 'No words to practise right now.'),
       back)));
 }
 
@@ -185,6 +185,7 @@ function mapBack(bar: HTMLElement): void {
 
 function playStage(root: HTMLElement, app: App, def: StageDef, toMap: () => void): Stage {
   const session: Session = { newCount: 0 };
+  const refund = checkRefunder(session);
   const now = () => app.now();
   const deps: JourneyDeps = {
     // the stage's own set first, then earlier sets to fill up
@@ -194,7 +195,7 @@ function playStage(root: HTMLElement, app: App, def: StageDef, toMap: () => void
       const more: Pick[] = own.length < n
         ? pickWords(app.save, session, n - own.length, now(), app.rng, w => w.set <= def.set && !have.has(w.id))
         : [];
-      return [...own, ...more];
+      return refund.picked([...own, ...more]);
     },
     distract: (w, n) => distractors(w, n, app.save, app.rng, x => x.set <= def.set),
     rng: app.rng,
@@ -298,6 +299,7 @@ function playStage(root: HTMLElement, app: App, def: StageDef, toMap: () => void
     const at = app.now();
     for (const r of run.results.slice(before.results.length)) {
       if (!r.correct) missed.add(r.wordId);
+      refund.answered(r.wordId, r.correct);
       app.update(s => record(s, r.wordId, r.correct, at));
     }
   }

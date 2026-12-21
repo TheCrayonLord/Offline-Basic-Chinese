@@ -1,6 +1,6 @@
 import { art, PALETTE } from '../../art/ui';
 import { listening, say, sfx } from '../../core/audio';
-import { distractors, pickWords, type Session } from '../../core/picker';
+import { checkRefunder, distractors, pickWords, type Session } from '../../core/picker';
 import { markTaught, record } from '../../core/progress';
 import type { Word } from '../../core/types';
 import { WORD_BY_ID, WORDS } from '../../core/words';
@@ -75,8 +75,9 @@ interface Run {
 
 function startGame(root: HTMLElement, app: App, again: () => void): Run {
   const session: Session = { newCount: 0 };
+  const refund = checkRefunder(session);
   const deps: FallDeps = {
-    next: () => pickWords(app.save, session, 1, app.now(), app.rng)[0] ?? null,
+    next: () => refund.picked(pickWords(app.save, session, 1, app.now(), app.rng))[0] ?? null,
     distract: (w, n) => distractors(w, n, app.save, app.rng),
     rng: app.rng,
     listening: listening(app.save),
@@ -185,8 +186,8 @@ function startGame(root: HTMLElement, app: App, again: () => void): Run {
     const before = state.prompt;
     state = r.state;
     for (const e of r.events) {
-      if (e.type === 'right') { app.update(s => record(s, e.wordId, true, app.now())); sfx('right', app.save); }
-      else if (e.type === 'wrong' || e.type === 'landed') { app.update(s => record(s, e.wordId, false, app.now())); sfx('wrong', app.save); }
+      if (e.type === 'right') { refund.answered(e.wordId, true); app.update(s => record(s, e.wordId, true, app.now())); sfx('right', app.save); }
+      else if (e.type === 'wrong' || e.type === 'landed') { refund.answered(e.wordId, false); app.update(s => record(s, e.wordId, false, app.now())); sfx('wrong', app.save); }
       else if (e.type === 'taught') { app.update(s => markTaught(s, e.wordId, app.now())); sfx('pop', app.save); }
       else if (e.type === 'over') sfx('lose', app.save);
     }
@@ -527,6 +528,6 @@ function showNoWords(root: HTMLElement, app: App): void {
     topBar('Falling Characters', () => app.go('menu')),
     h('section', { class: 'panel' },
       h('h2', { class: 'dialog-title' }, 'No words to practise yet'),
-      h('p', { class: 'dialog-text' }, 'Open a word set from the Words page, then come back.'),
+      h('p', { class: 'dialog-text' }, 'No words to practise right now.'),
       back)));
 }

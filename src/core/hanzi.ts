@@ -52,6 +52,21 @@ export function isSingleSyllable(word: Word): boolean {
   return Array.from(word.hanzi).length === 1 && toneOf(word.pinyin) !== 5;
 }
 
+/**
+ * Single characters whose isolated reading is unsafe for a "which tone?" task: a second common reading
+ * (教 jiāo/jiào, 长 cháng/zhǎng, 好 hǎo/hào …), tone sandhi (一, 不), or a voice likely to read them
+ * differently alone (喂 wéi/wèi, 都 dōu/dū, 还 hái/huán). Built by going through every single-character
+ * word in WORDS; the rest of the classic list is kept so new words are covered too.
+ */
+export const TONE_AMBIGUOUS: ReadonlySet<string> = new Set(Array.from(
+  '喂教长还都行觉得了着地的少为重便乐没好要看中分种数相更干发当空难倒一不' +   // classic multi-reading list
+  '和几号说'));                                                                    // also in WORDS: hé/huò, jǐ/jī, hào/háo, shuō/shuì
+
+/** A single-syllable word whose tone the voice will say unambiguously: safe for tone prompts. */
+export function toneSafe(word: Word): boolean {
+  return isSingleSyllable(word) && !TONE_AMBIGUOUS.has(word.hanzi);
+}
+
 const DIGITS = '零一二三四五六七八九';
 
 export function numToHanzi(n: number): string {
