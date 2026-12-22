@@ -190,3 +190,11 @@ test('with sound off the menu note shows at once', async ({ page }) => {
   await seed(page, save);
   await expect(page.getByTestId('sound-banner')).toHaveText(/Sound is off: listening tasks become reading, tone practice is skipped\./);
 });
+
+test('test sound button reports what the device says', async ({ page }) => {
+  await page.goto('/Offline-Basic-Chinese/');
+  await page.getByTestId('open-settings').click();
+  await page.getByTestId('sound-test').click();
+  await expect(page.getByTestId('sound-status')).toContainText('voice:');
+  await expect(page.getByTestId('sound-status')).toContainText('beeps');
+});

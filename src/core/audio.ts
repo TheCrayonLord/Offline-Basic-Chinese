@@ -158,3 +158,53 @@ export function sfx(name: SfxName, save: Save): void {
     }
   } catch { /* silent */ }
 }
+
+/** What this device reports about sound, for the Settings test button. */
+export function audioStatus(): string {
+  const s = synth();
+  let voices = 0;
+  try { voices = s ? Array.from(s.getVoices() ?? []).length : 0; } catch { /* ignore */ }
+  refreshVoice();
+  const nav = globalThis.navigator as (Navigator & { standalone?: boolean }) | undefined;
+  return [
+    `speech ${s ? 'yes' : 'no'}`,
+    `voices ${voices}`,
+    `chinese ${voice ? `${voice.name} (${voice.lang})` : 'none'}`,
+    `beeps ${ctx ? ctx.state : 'none'}`,
+    `app ${nav?.standalone ? 'home-screen' : 'browser'}`,
+  ].join(' · ');
+}
+
+/**
+ * Call inside a tap. Plays a beep and speaks 你好 even when no Chinese voice was found,
+ * and reports what the speech engine did through `report`.
+ */
+export function testSound(report: (line: string) => void): void {
+  initAudio();
+  try {
+    if (ctx) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = 660;
+      gain.gain.value = 0.2;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.25);
+    }
+  } catch { /* ignore */ }
+  const s = synth();
+  if (!s || typeof SpeechSynthesisUtterance === 'undefined') { report('voice: not supported'); return; }
+  try {
+    s.cancel();
+    const u = new SpeechSynthesisUtterance('你好');
+    u.lang = 'zh-CN';
+    u.rate = 0.8;
+    if (voice) u.voice = voice;
+    u.onstart = () => report('voice: started');
+    u.onend = () => report('voice: finished');
+    u.onerror = e => report(`voice: error ${(e as SpeechSynthesisErrorEvent).error ?? ''}`);
+    report('voice: asked');
+    s.speak(u);
+  } catch (e) { report(`voice: failed ${String(e)}`); }
+}
