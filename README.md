@@ -1,10 +1,11 @@
 # Chinese Practice Games
 
-A small app for practising basic Mandarin on your iPhone. It works with no internet once installed. It has three games behind one menu. They share one word list and one progress record.
+A small app for practising basic Mandarin on your iPhone. It works with no internet once installed. It has four games behind one menu. The first three share one word list and one progress record; Numbers keeps its own levels.
 
 - **Falling Characters**: words drop down the screen. Tap the right one before it lands.
 - **Noodle Stall**: you run a street food stall. Customers order in Chinese and you serve them. Earn coins and spend them in the shop.
 - **Journey**: travel along a map. Each stop is a short challenge that uses the words you have learned.
+- **Numbers**: work the stall's till. Hear, read or pick numbers, prices and clock times across six levels.
 
 ## Install on iPhone
 

@@ -2,7 +2,7 @@ import type { Save } from '../core/types';
 import type { Rng } from '../core/picker';
 import { persist } from '../core/store';
 
-export type ScreenName = 'menu'|'words'|'settings'|'falling'|'stall'|'journey';
+export type ScreenName = 'menu'|'words'|'settings'|'falling'|'stall'|'journey'|'numbers';
 export interface App { save: Save; go(screen: ScreenName): void; update(fn: (s: Save) => Save): void; now(): number; rng: Rng }
 export type Screen = (root: HTMLElement, app: App) => (() => void) | void;   // returns cleanup
 

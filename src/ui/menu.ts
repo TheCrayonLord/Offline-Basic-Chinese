@@ -6,7 +6,7 @@ import { hasScreen, type App, type Screen, type ScreenName } from './router';
 import { h, svg } from './dom';
 
 interface GameCard {
-  game: Extract<ScreenName, 'falling' | 'stall' | 'journey'>;
+  game: Extract<ScreenName, 'falling' | 'stall' | 'journey' | 'numbers'>;
   title: string; hanzi: string; pic: UiArt;
   status(save: Save): string;
 }
@@ -19,6 +19,8 @@ const GAMES: GameCard[] = [
     status: s => `Best ${s.fallingBest.toLocaleString('en-US')}` },
   { game: 'journey', title: 'Journey', hanzi: '旅程', pic: 'cardJourney',
     status: s => `Stage ${s.journey.stage} of 12` },
+  { game: 'numbers', title: 'Numbers', hanzi: '数字', pic: 'cardNumbers',
+    status: s => `Level ${s.numbers.level} of 6` },
 ];
 
 export const menuScreen: Screen = (root, app) => {

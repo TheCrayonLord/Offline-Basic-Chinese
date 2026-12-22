@@ -156,7 +156,12 @@ describe('digitsOf / matches', () => {
     for (const bad of ['', ':', '3', '330', '3:3', '3:300', '3.30', '30:3', '3:', ':30', '4:30', '3:35']) expect(matches(time(3, 30), bad), bad).toBe(false);
     expect(matches(time(3, 5), '3:5')).toBe(false);    // would also be how someone types 3:50
     expect(matches(time(3, 50), '3:5')).toBe(false);
-    expect(matches(time(3, 0), '3')).toBe(false);
+    // an on-the-hour time may be typed as the bare hour; any other time may not
+    expect(matches(time(3, 0), '3')).toBe(true);
+    expect(matches(time(3, 0), '03')).toBe(true);
+    expect(matches(time(12, 0), '12')).toBe(true);
+    for (const bad of ['4', '30', '300', '3.0', '3:', '']) expect(matches(time(3, 0), bad), bad).toBe(false);
+    expect(matches(time(3, 30), '3')).toBe(false);
   });
   test('every generated value matches its own digits', () => {
     for (const level of LEVELS) {

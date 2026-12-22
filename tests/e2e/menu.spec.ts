@@ -14,10 +14,10 @@ async function readSave(page: Page): Promise<ReturnType<typeof newSave>> {
   return page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? 'null'), KEY);
 }
 
-test('menu shows three games, streak and word count', async ({ page }) => {
+test('menu shows four games, streak and word count', async ({ page }) => {
   await page.goto('/Offline-Basic-Chinese/');
   await expect(page.getByTestId('menu-screen')).toBeVisible();
-  await expect(page.locator('[data-game]')).toHaveCount(3);
+  await expect(page.locator('[data-game]')).toHaveCount(4);
   await expect(page.getByTestId('streak')).toHaveText(/1/);
   await expect(page.getByTestId('word-count')).toHaveText(/0\s*\/\s*\d{3}/);
   await expect(page.getByTestId('word-count')).toHaveText(new RegExp(`/\\s*${WORDS.length}`));
@@ -33,9 +33,9 @@ test('word count counts met words', async ({ page }) => {
   await expect(page.getByTestId('word-count')).toHaveText(new RegExp(`2\\s*/\\s*${WORDS.length}`));
 });
 
-test('all three games are playable and none is coming soon', async ({ page }) => {
+test('all four games are playable and none is coming soon', async ({ page }) => {
   await page.goto('/Offline-Basic-Chinese/');
-  for (const game of ['falling', 'stall', 'journey']) {
+  for (const game of ['falling', 'stall', 'journey', 'numbers']) {
     const card = page.locator(`[data-game=${game}]`);
     await expect(card).toBeEnabled();
     await expect(card).not.toContainText('Coming soon');
@@ -43,6 +43,7 @@ test('all three games are playable and none is coming soon', async ({ page }) =>
   await expect(page.locator('[data-game=falling]')).toContainText('Best 0');
   await expect(page.locator('[data-game=stall]')).toContainText('Day 1');
   await expect(page.locator('[data-game=journey]')).toContainText('Stage 1 of 12');
+  await expect(page.locator('[data-game=numbers]')).toContainText('Level 1 of 6');
   await page.locator('[data-game=journey]').click();
   await expect(page.getByTestId('journey-screen')).toBeVisible();
 });

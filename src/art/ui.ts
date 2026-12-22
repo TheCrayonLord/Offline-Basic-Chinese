@@ -22,7 +22,7 @@ const { paper, ink, red, mustard, jade, dusk, paperDeep, redTint, mustardTint, j
 export type UiArt =
   | 'heart' | 'heartEmpty' | 'coin' | 'star' | 'starEmpty' | 'flame' | 'speaker' | 'gear'
   | 'lock' | 'back' | 'pause' | 'play' | 'words'
-  | 'cardFalling' | 'cardStall' | 'cardJourney';
+  | 'cardFalling' | 'cardStall' | 'cardJourney' | 'cardNumbers';
 
 /** Outline attributes shared by every shape. */
 const line = (w = 3) => `stroke="${ink}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -170,6 +170,36 @@ const ICONS: Record<UiArt, Spec> = {
       <path d="M16 55.2h10" fill="none" stroke="${paper}" stroke-width="2.2" stroke-linecap="round"/>
       <path d="M100 63c4.6 0 7.4 4.4 7.4 9.2 0 3.8-3 6-7.2 6s-7.4-2.2-7.4-6c0-4.8 2.6-9.2 7.2-9.2Z" fill="${dusk}" ${line(2.6)}/>
       <path d="M100.2 77.8v6" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>
+      ${frameLine()}`,
+  },
+
+  // the stall's cash till: receipt, display reading 3.5, keys, open coin drawer
+  cardNumbers: {
+    box: [120, 96],
+    body: `<path d="${FRAME}" fill="${red}"/>
+      <path d="M6 9.5c36-3.6 72-3.4 108-.8l.5 12c-36-2.6-72-2.8-108.7.6Z" fill="${redTint}" opacity=".5"/>
+      <path d="M6.2 76c36-1.6 72-1.8 108.6-.2l.2 12.2c-36 2.4-72 2.6-108.6.6Z" fill="${paperDeep}" ${line()}/>
+      <path d="M45.5 26V9.5l3 2.6 3-2.7 3 2.7 3-2.7 3 2.7 3-2.6V26Z" fill="${paper}" ${line(2.4)}/>
+      <path d="M50 16.5h10M50 21h6.5" fill="none" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M39.5 24.5 84.5 24 86.5 43.5 37.5 44Z" fill="${dusk}" ${line()}/>
+      <path d="M44.5 29 80 28.6 80.8 39 44 39.4Z" fill="${ink}"/>
+      <g fill="none" stroke="${mustard}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M54.5 31.2h5v2.9h-4M59.5 34.1v2.9h-5"/><path d="M74.5 31.2h-5v2.9h5v2.9h-5"/>
+      </g>
+      <circle cx="64.5" cy="36.8" r="1.3" fill="${mustard}"/>
+      <path d="M31 43.5 92 43 99.5 64 23.5 64.6Z" fill="${jade}" ${line()}/>
+      <g fill="${paper}" stroke="${ink}" stroke-width="2" stroke-linejoin="round">
+        <path d="M37.5 47.6 46 47.5 45.8 53 36.6 53.2Z"/><path d="M50 47.5 58.6 47.4 58.6 53 49.8 53.1Z"/><path d="M62.6 47.4 71.2 47.4 71.6 53 62.8 53Z"/>
+        <path d="M35.6 56.2 45.2 56 45 61.4 34.4 61.6Z"/><path d="M49.4 56 58.6 56 58.6 61.4 49.2 61.4Z"/><path d="M62.8 56 71.8 56 72.4 61.4 62.8 61.4Z"/>
+      </g>
+      <path d="M76 47.4 85 47.4 87.6 61.4 76.8 61.4Z" fill="${mustard}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M20 64.4 102.5 63.8 103 79.6 19.6 80Z" fill="${mustard}" ${line()}/>
+      <path d="M26 67.6 96.6 67.2 96.8 71 26 71.4Z" fill="${ink}"/>
+      <g fill="${mustardTint}" stroke="${ink}" stroke-width="1.8">
+        <path d="M34 71.2v-2.4c0-2 6.5-2 6.5 0v2.4Z"/><path d="M44 71.2v-3.6c0-2 6.5-2 6.5 0v3.6Z"/><path d="M54 71.2v-2c0-2 6.5-2 6.5 0v2Z"/>
+      </g>
+      <path d="M68 71.2 67.6 66 84 65.6 84.4 71.2Z" fill="${jadeTint}" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M52.5 75.6h17" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>
       ${frameLine()}`,
   },
 };

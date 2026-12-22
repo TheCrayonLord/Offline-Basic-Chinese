@@ -29,7 +29,7 @@ test('manifest is installable', async ({ request }) => {
   expect(m.scope).toBe('/Offline-Basic-Chinese/');
 });
 
-const GAMES = ['falling', 'stall', 'journey'] as const;
+const GAMES = ['falling', 'stall', 'journey', 'numbers'] as const;
 
 async function openAllGames(page: import('@playwright/test').Page): Promise<void> {
   for (const g of GAMES) {
@@ -40,7 +40,7 @@ async function openAllGames(page: import('@playwright/test').Page): Promise<void
   }
 }
 
-test('all three games start with the network off and make no requests', async ({ page, context, baseURL }) => {
+test('all four games start with the network off and make no requests', async ({ page, context, baseURL }) => {
   await page.goto('/Offline-Basic-Chinese/?test=1');
   await controlled(page);
   const failed: string[] = [];

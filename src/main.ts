@@ -5,6 +5,7 @@ import { touchStreak } from './core/progress';
 import { load, persist } from './core/store';
 import { fallingScreen } from './games/falling/view';
 import { journeyScreen } from './games/journey/view';
+import { numbersScreen } from './games/numbers/view';
 import { stallScreen } from './games/stall/view';
 import { menuScreen } from './ui/menu';
 import { watchResume } from './ui/lifecycle';
@@ -18,6 +19,7 @@ registerScreen('settings', settingsScreen);
 registerScreen('falling', fallingScreen);
 registerScreen('stall', stallScreen);
 registerScreen('journey', journeyScreen);
+registerScreen('numbers', numbersScreen);
 
 const root = document.getElementById('app');
 if (root) {

@@ -95,7 +95,8 @@ export function digitsOf(v: Value): string {
 
 /**
  * Whether typed digits mean this value. Leading zeros and trailing decimal zeros are harmless ('0305', '3.50',
- * '03:30'); minutes need both digits, because '3:5' could be 3:05 or 3:50. An empty answer never matches.
+ * '03:30'); minutes need both digits, because '3:5' could be 3:05 or 3:50; a time on the hour may be typed as the
+ * bare hour ('3' for 3:00). An empty answer never matches.
  */
 export function matches(v: Value, typed: string): boolean {
   const t = typed.trim();
@@ -107,6 +108,7 @@ export function matches(v: Value, typed: string): boolean {
       return Number(m[1] || '0') * 10 + Number(m[2] ?? '0') === v.jiao;
     }
     case 'time': {
+      if (v.m === 0 && /^\d+$/.test(t)) return Number(t) === v.h;
       const m = /^(\d+):(\d\d)$/.exec(t);
       return m !== null && Number(m[1]) === v.h && Number(m[2]) === v.m;
     }
