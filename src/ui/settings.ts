@@ -1,7 +1,7 @@
 import { newSave, touchStreak } from '../core/progress';
 import type { Save } from '../core/types';
 import { art } from '../art/ui';
-import { soundHint } from '../core/audio';
+import { audioStatus, soundHint, testSound } from '../core/audio';
 import type { Screen } from './router';
 import { h, svg, topBar } from './dom';
 
@@ -20,6 +20,9 @@ const PINYIN: { value: Save['settings']['pinyin']; label: string }[] = [
 export const settingsScreen: Screen = (root, app) => {
   const screen = h('main', { class: 'screen screen-settings', 'data-testid': 'settings-screen' });
 
+  // made once: a re-render (toggling a setting) must not lose a test result that is still arriving
+  const status = h('p', { class: 'setting-hint', 'data-testid': 'sound-status' });
+
   const render = () => {
     const { settings } = app.save;
     const hint = soundHint(app.save);
@@ -29,6 +32,11 @@ export const settingsScreen: Screen = (root, app) => {
     sound.addEventListener('click', () => {
       app.update(s => ({ ...s, settings: { ...s.settings, sound: !s.settings.sound } }));
       render();
+    });
+
+    const test = h('button', { class: 'btn btn-paper', 'data-testid': 'sound-test' }, 'Test sound');
+    test.addEventListener('click', () => {
+      testSound(line => { status.textContent = `${audioStatus()} · ${line}`; });
     });
 
     const seg = PINYIN.map(p => {
@@ -56,7 +64,8 @@ export const settingsScreen: Screen = (root, app) => {
             h('span', { class: 'setting-label' }, 'Sound'),
             h('span', { class: 'setting-hint' }, 'Spoken Chinese and sound effects')),
           sound),
-        ...(hint ? [h('p', { class: 'sound-hint', 'data-testid': 'sound-hint', role: 'note' }, hint)] : [])),
+        ...(hint ? [h('p', { class: 'sound-hint', 'data-testid': 'sound-hint', role: 'note' }, hint)] : []),
+        test, status),
       h('section', { class: 'panel' },
         h('div', { class: 'setting-label' }, 'Show pinyin'),
         h('div', { class: 'setting-hint' }, 'Under characters in the games'),

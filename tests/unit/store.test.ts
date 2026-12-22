@@ -88,4 +88,32 @@ describe('store', () => {
       a: { ...good, level: 2.5 }, b: { ...good, level: 6 }, c: { ...good, level: -1 }, [SET1_ID]: good } }));
     expect(load().words).toEqual({ [SET1_ID]: good });
   });
+  test('a save from before the Numbers game loads with level 1 open', () => {
+    const { numbers: _numbers, ...old } = newSave();
+    localStorage.setItem('zh-games-v1', JSON.stringify({ ...old, coins: 12 }));
+    const s = load();
+    expect(s.numbers).toEqual({ level: 1, best: [0, 0, 0, 0, 0, 0] }); expect(s.coins).toBe(12);
+  });
+  test('numbers progress round-trips', () => {
+    const s = { ...newSave(), numbers: { level: 4, best: [10, 9, 8, 3, 0, 0] } };
+    persist(s); expect(load().numbers).toEqual({ level: 4, best: [10, 9, 8, 3, 0, 0] });
+  });
+  test('a broken numbers field is repaired', () => {
+    const put = (numbers: unknown) => localStorage.setItem('zh-games-v1', JSON.stringify({ ...newSave(), numbers }));
+    put({ level: 99, best: [50, -1] });
+    expect(load().numbers).toEqual({ level: 6, best: [10, 0, 0, 0, 0, 0] });
+    put({ level: 0, best: [1, 2, 3, 4, 5, 6, 7, 8] });
+    expect(load().numbers).toEqual({ level: 1, best: [1, 2, 3, 4, 5, 6] });
+    put({ level: 2.5, best: [8, 7.5, 'x', 3] });
+    expect(load().numbers).toEqual({ level: 1, best: [8, 0, 0, 3, 0, 0] });
+    put({ level: 3, best: [9, { a: 1 }, null, [4], true, 2] });
+    expect(load().numbers).toEqual({ level: 3, best: [9, 0, 0, 0, 0, 2] });
+    for (const bad of [null, 5, 'x', [1, 2], {}, { level: '3', best: 'all' }, { level: null, best: {} }]) {
+      put(bad); expect(load().numbers, JSON.stringify(bad)).toEqual({ level: 1, best: [0, 0, 0, 0, 0, 0] });
+    }
+    put({ level: 3 });
+    expect(load().numbers).toEqual({ level: 3, best: [0, 0, 0, 0, 0, 0] });
+    put({ level: 2, best: [8, 0, 0, 0, 0, 0], extra: 1 });
+    expect(load().numbers).toEqual({ level: 2, best: [8, 0, 0, 0, 0, 0] });
+  });
 });

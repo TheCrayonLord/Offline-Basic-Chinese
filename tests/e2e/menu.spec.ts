@@ -14,10 +14,10 @@ async function readSave(page: Page): Promise<ReturnType<typeof newSave>> {
   return page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? 'null'), KEY);
 }
 
-test('menu shows three games, streak and word count', async ({ page }) => {
+test('menu shows four games, streak and word count', async ({ page }) => {
   await page.goto('/Offline-Basic-Chinese/');
   await expect(page.getByTestId('menu-screen')).toBeVisible();
-  await expect(page.locator('[data-game]')).toHaveCount(3);
+  await expect(page.locator('[data-game]')).toHaveCount(4);
   await expect(page.getByTestId('streak')).toHaveText(/1/);
   await expect(page.getByTestId('word-count')).toHaveText(/0\s*\/\s*\d{3}/);
   await expect(page.getByTestId('word-count')).toHaveText(new RegExp(`/\\s*${WORDS.length}`));
@@ -33,9 +33,9 @@ test('word count counts met words', async ({ page }) => {
   await expect(page.getByTestId('word-count')).toHaveText(new RegExp(`2\\s*/\\s*${WORDS.length}`));
 });
 
-test('all three games are playable and none is coming soon', async ({ page }) => {
+test('all four games are playable and none is coming soon', async ({ page }) => {
   await page.goto('/Offline-Basic-Chinese/');
-  for (const game of ['falling', 'stall', 'journey']) {
+  for (const game of ['falling', 'stall', 'journey', 'numbers']) {
     const card = page.locator(`[data-game=${game}]`);
     await expect(card).toBeEnabled();
     await expect(card).not.toContainText('Coming soon');
@@ -43,6 +43,7 @@ test('all three games are playable and none is coming soon', async ({ page }) =>
   await expect(page.locator('[data-game=falling]')).toContainText('Best 0');
   await expect(page.locator('[data-game=stall]')).toContainText('Day 1');
   await expect(page.locator('[data-game=journey]')).toContainText('Stage 1 of 12');
+  await expect(page.locator('[data-game=numbers]')).toContainText('Level 1 of 6');
   await page.locator('[data-game=journey]').click();
   await expect(page.getByTestId('journey-screen')).toBeVisible();
 });
@@ -189,4 +190,33 @@ test('with sound off the menu note shows at once', async ({ page }) => {
   save.settings.sound = false;
   await seed(page, save);
   await expect(page.getByTestId('sound-banner')).toHaveText(/Sound is off: listening tasks become reading, tone practice is skipped\./);
+});
+
+test('test sound button reports what the device says', async ({ page }) => {
+  await page.goto('/Offline-Basic-Chinese/');
+  await page.getByTestId('open-settings').click();
+  await page.getByTestId('sound-test').click();
+  await expect(page.getByTestId('sound-status')).toContainText('voice:');
+  await expect(page.getByTestId('sound-status')).toContainText('beeps');
+});
+
+test('a test sound result still shows after a setting is changed mid-test', async ({ page }) => {
+  await page.addInitScript(() => {
+    // a speech engine that only reports back when told to
+    const w = window as unknown as { __utter?: SpeechSynthesisUtterance };
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+      speaking: false, pending: false, getVoices: () => [], cancel() {}, addEventListener() {},
+      speak(u: SpeechSynthesisUtterance) { w.__utter = u; },
+    } });
+  });
+  await page.goto('/Offline-Basic-Chinese/');
+  await page.getByTestId('open-settings').click();
+  await page.getByTestId('sound-test').click();
+  await expect(page.getByTestId('sound-status')).toContainText('voice: asked');
+  await page.getByTestId('pinyin-always').click();
+  await page.evaluate(() => {
+    const u = (window as unknown as { __utter: SpeechSynthesisUtterance }).__utter;
+    u.onend?.(new Event('end') as SpeechSynthesisEvent);
+  });
+  await expect(page.getByTestId('sound-status')).toContainText('voice: finished');
 });

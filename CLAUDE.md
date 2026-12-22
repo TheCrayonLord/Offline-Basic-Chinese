@@ -1,6 +1,6 @@
 # Chinese Practice Games
 
-Offline Mandarin practice app for iPhone (installable web app). Three games share one word list and one progress record: Falling Characters, Noodle Stall and Journey. TypeScript + Vite + vite-plugin-pwa. Live at https://thecrayonlord.github.io/Offline-Basic-Chinese/. This repo replaced the private `language-practice` repo.
+Offline Mandarin practice app for iPhone (installable web app). Three games share one word list and one progress record: Falling Characters, Noodle Stall and Journey. A fourth, Numbers, drills numbers, prices and clock times and keeps its own levels. TypeScript + Vite + vite-plugin-pwa. Live at https://thecrayonlord.github.io/Offline-Basic-Chinese/. This repo replaced the private `language-practice` repo.
 
 The owner is a self-taught hobbyist who builds on a Windows 11 PC. Explain steps they have to do themselves in plain words.
 

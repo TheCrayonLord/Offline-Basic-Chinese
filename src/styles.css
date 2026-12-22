@@ -273,9 +273,11 @@ button { font: inherit; color: inherit; }
 .game-card:nth-child(1) { transform: rotate(-.6deg); }
 .game-card:nth-child(2) { transform: rotate(.5deg); }
 .game-card:nth-child(3) { transform: rotate(-.4deg); }
+.game-card:nth-child(4) { transform: rotate(.4deg); }
 .game-card-stall { background: var(--red-tint); }
 .game-card-falling { background: var(--dusk-tint); }
 .game-card-journey { background: var(--jade-tint); }
+.game-card-numbers { background: var(--mustard-tint); }
 .game-card-art { filter: drop-shadow(2px 2px 0 rgba(43, 33, 24, .25)); }
 .game-card-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .game-card-hanzi { font-size: 28px; font-weight: 800; line-height: 1.1; }
@@ -293,6 +295,17 @@ button { font: inherit; color: inherit; }
 .game-card:disabled { cursor: default; }
 .game-card:disabled .game-card-art { opacity: .55; filter: grayscale(.5); }
 .game-card:disabled .game-card-status { background: var(--paper-deep); color: var(--ink-soft); border-style: dashed; }
+
+/* four cards on a short window (Safari with its bars showing): tighter cards so the footer stays in view */
+@media (max-height: 700px) {
+  .screen-menu { gap: 10px; }
+  .game-list { gap: 12px; }
+  .game-card { min-height: 94px; padding: 6px 12px 6px 8px; }
+  .game-card-art svg { width: 95px; height: 76px; }
+  .game-card-hanzi { font-size: 24px; }
+  .game-card-title { font-size: 17px; }
+  .game-card-status { margin-top: 2px; font-size: 13px; }
+}
 
 .menu-foot {
   margin-top: auto;
@@ -1009,3 +1022,246 @@ button { font: inherit; color: inherit; }
 .jr-paused { cursor: pointer; }
 .jr-paused-card { text-align: center; }
 .jr-summary-stars { display: flex; justify-content: center; }
+
+/* ---------- numbers: level list ---------- */
+
+.screen-numbers-levels { gap: 12px; }
+.nm-intro { display: flex; align-items: center; gap: 12px; padding: 0 2px; }
+.nm-intro-art { filter: drop-shadow(2px 2px 0 rgba(43, 33, 24, .25)); transform: rotate(-2deg); }
+.nm-intro-text { font-size: 15px; color: var(--ink-soft); font-weight: 600; }
+.nm-intro-text strong { display: block; font-size: 18px; font-weight: 900; color: var(--ink); }
+
+.nm-levels { display: flex; flex-direction: column; gap: 10px; }
+.nm-level {
+  -webkit-appearance: none; appearance: none;
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; min-height: 66px;
+  padding: 8px 12px 8px 10px;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: 0 3px 0 var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .08s ease, box-shadow .08s ease;
+}
+.nm-level:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+.nm-level:focus-visible { outline: 3px solid var(--dusk); outline-offset: 3px; }
+.nm-level:disabled { cursor: default; background: var(--paper-deep); color: var(--ink-soft); border-style: dashed; box-shadow: none; }
+/* the level number sits on a till key */
+.nm-level-num {
+  flex: none; width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border: var(--line) solid var(--ink); border-radius: 10px;
+  background: var(--mustard); box-shadow: 0 3px 0 var(--ink);
+  font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums;
+}
+.nm-level:disabled .nm-level-num { background: var(--paper-shade); box-shadow: none; border-color: var(--ink-soft); }
+.nm-level-text { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 1px; }
+.nm-level-name { font-size: 18px; font-weight: 800; line-height: 1.2; }
+.nm-level-detail { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+.nm-level-range { font-variant-numeric: tabular-nums; }
+.nm-level-sample { font-size: 15px; color: var(--red); font-weight: 700; }
+.nm-level-side { flex: none; }
+.nm-level:disabled .nm-level-side { opacity: .7; }
+.nm-level-best {
+  display: flex; flex-direction: column; align-items: center;
+  min-width: 62px; padding: 3px 8px;
+  border: 2px solid var(--ink); border-radius: 10px;
+  background: var(--paper-deep);
+  font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2;
+}
+.nm-level-best.is-passed { background: var(--jade-tint); }
+.nm-level-best-label { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.nm-level-best.is-passed .nm-level-best-label { color: var(--ink); }
+
+/* ---------- numbers: a question ---------- */
+
+/* one fixed screen: the slip takes what the till or the choices leave */
+.screen-numbers {
+  height: 100vh;
+  height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+  min-height: 0;
+  padding: 10px 14px 14px;
+  gap: 10px;
+  overflow: hidden;
+}
+.nm-status { display: flex; align-items: center; gap: 12px; min-height: 24px; }
+.nm-progress { flex: none; min-width: 58px; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.nm-timer {
+  flex: 1; height: 14px;
+  border: var(--line) solid var(--ink); border-radius: 999px;
+  background: var(--paper-deep);
+  overflow: hidden;
+}
+.nm-timer-bar {
+  display: block; height: 100%; width: 100%;
+  background: var(--jade);
+  transform-origin: left center;
+  animation: nm-drain linear forwards;
+}
+.nm-timer-bar.is-paused { animation-play-state: paused; }
+@keyframes nm-drain {
+  0% { transform: scaleX(1); background: var(--jade); }
+  60% { background: var(--jade); }
+  75% { background: var(--mustard); }
+  90% { background: var(--red); }
+  100% { transform: scaleX(0); background: var(--red); }
+}
+
+/* the order slip: what to ring up */
+.nm-prompt {
+  position: relative;
+  flex: 1 1 0; min-height: 96px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 30px 12px 12px;
+  border: var(--line) solid var(--ink);
+  border-radius: 6px 6px var(--radius) var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  text-align: center;
+  overflow: hidden;
+}
+.nm-ask {
+  position: absolute; top: 0; left: 0; right: 0;
+  padding: 5px 10px 4px;
+  border-bottom: 2px dashed var(--ink);
+  background: var(--paper-deep);
+  font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--red);
+}
+.nm-prompt-hanzi { font-weight: 800; line-height: 1.15; letter-spacing: .03em; overflow-wrap: anywhere; }
+.nm-prompt-hanzi.is-xl { font-size: 68px; }
+.nm-prompt-hanzi.is-l { font-size: 54px; }
+.nm-prompt-hanzi.is-m { font-size: 42px; }
+.nm-prompt-hanzi.is-s { font-size: 33px; }
+.nm-prompt-hanzi.is-xs { font-size: 27px; }
+.nm-prompt-pinyin { font-size: 16px; }
+.nm-digits { font-variant-numeric: tabular-nums; font-weight: 900; white-space: nowrap; }
+.nm-unit { font-size: .5em; font-weight: 800; color: var(--ink-soft); }
+.nm-prompt-digits { line-height: 1.1; font-size: 60px; }
+.nm-prompt-digits.is-xl { font-size: 76px; }
+.nm-prompt-digits.is-m { font-size: 52px; }
+.nm-prompt-digits.is-s, .nm-prompt-digits.is-xs { font-size: 44px; }
+
+.nm-hear {
+  -webkit-appearance: none; appearance: none;
+  display: flex; align-items: center; gap: 12px;
+  min-height: 84px; padding: 10px 26px 10px 18px;
+  border: var(--line) solid var(--ink); border-radius: 999px;
+  background: var(--mustard-tint);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform .08s ease, box-shadow .08s ease;
+}
+.nm-hear:active { transform: translateY(3px); box-shadow: var(--shadow-press); }
+.nm-hear:focus-visible { outline: 3px solid var(--dusk); outline-offset: 3px; }
+.nm-hear-label { font-size: 20px; font-weight: 800; }
+
+.nm-answer { flex: none; display: flex; flex-direction: column; }
+
+/* the till: display on top, keys below */
+.nm-till {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px;
+  border: var(--line) solid var(--ink);
+  border-radius: 18px;
+  background: var(--jade);
+  box-shadow: var(--shadow);
+}
+.nm-display {
+  display: flex; align-items: center; justify-content: flex-end;
+  height: 54px; padding: 0 14px;
+  border: var(--line) solid var(--ink); border-radius: 10px;
+  background: var(--ink);
+}
+.nm-typed {
+  color: var(--mustard-tint);
+  font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .06em; line-height: 1;
+}
+.nm-typed.is-empty::after { content: ""; display: inline-block; width: 3px; height: 30px; background: var(--mustard); vertical-align: middle; animation: nm-caret 1s steps(2, start) infinite; }
+.nm-typed.is-right { color: var(--jade-tint); }
+@keyframes nm-caret { to { visibility: hidden; } }
+.nm-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.nm-key {
+  -webkit-appearance: none; appearance: none;
+  min-height: 56px; height: clamp(56px, 8.2vh, 66px); height: clamp(56px, 8.2dvh, 66px);
+  padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: var(--line) solid var(--ink); border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 3px 0 var(--ink);
+  font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform .06s ease, box-shadow .06s ease;
+}
+.nm-key:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+.nm-key:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
+.nm-key-mark { background: var(--paper-deep); font-size: 34px; font-weight: 900; }
+.nm-key-del { background: var(--red-tint); }
+.nm-key-ok { background: var(--mustard); font-size: 22px; letter-spacing: .04em; }
+.nm-key-ok.is-wide { grid-column: span 2; }
+.nm-key-ok:disabled { background: var(--paper-shade); color: var(--ink-soft); cursor: default; }
+.nm-key:disabled { cursor: default; }
+
+.nm-choices { display: flex; flex-direction: column; gap: 10px; }
+.nm-choices.is-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.nm-choice { min-height: 64px; gap: 2px; }
+.nm-choices.is-grid .nm-choice { min-height: 96px; }
+.nm-choice-hanzi { font-size: 28px; font-weight: 800; line-height: 1.15; letter-spacing: .03em; }
+.nm-choices.is-grid .nm-choice-hanzi { font-size: 30px; }
+.nm-choice-pinyin { font-size: 13px; }
+.nm-choice:disabled { cursor: default; color: var(--ink); }
+
+/* the right reading after a miss, in place of the till */
+.nm-feedback {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 12px 14px 14px;
+  border: var(--line) solid var(--red);
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 4px 0 var(--red);
+  text-align: center;
+  animation: jr-pop .22s ease-out;
+}
+.nm-feedback-label { font-size: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--red); }
+.nm-feedback-digits { font-size: 40px; line-height: 1.1; }
+.nm-feedback-hanzi { font-weight: 800; line-height: 1.2; letter-spacing: .03em; overflow-wrap: anywhere; }
+.nm-feedback-hanzi:is(.is-xl, .is-l) { font-size: 44px; }
+.nm-feedback-hanzi.is-m { font-size: 38px; }
+.nm-feedback-hanzi.is-s { font-size: 32px; }
+.nm-feedback-hanzi.is-xs { font-size: 27px; }
+.nm-feedback-pinyin { font-size: 18px; color: var(--ink); }
+.nm-feedback-given { margin-top: 4px; font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+.nm-given { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--red); text-decoration: line-through; }
+.nm-feedback-actions { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; }
+.nm-next { flex: 1; min-height: 56px; }
+
+/* missed numbers on the round summary */
+.nm-missed { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 6px; padding-top: 10px; border-top: 2px dashed var(--ink); }
+.nm-missed .section-title { margin: 0 0 2px; }
+.nm-missed-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 10px; }
+.nm-missed-digits { font-size: 20px; }
+.nm-missed-hanzi { font-size: 22px; font-weight: 800; }
+
+/* a short window (Safari with its bars showing): the slip and the display give way, the keys keep their size */
+@media (max-height: 700px) {
+  .nm-prompt { padding-top: 28px; gap: 2px; }
+  .nm-prompt-hanzi.is-xl { font-size: 58px; }
+  .nm-prompt-hanzi.is-l { font-size: 46px; }
+  .nm-prompt-hanzi.is-m { font-size: 38px; }
+  .nm-prompt-hanzi.is-s { font-size: 31px; }
+  .nm-prompt-digits { font-size: 50px; }
+  .nm-prompt-digits.is-xl { font-size: 60px; }
+  .nm-prompt-digits.is-m { font-size: 44px; }
+  .nm-prompt-digits.is-s, .nm-prompt-digits.is-xs { font-size: 38px; }
+  .nm-hear { min-height: 68px; }
+  .nm-display { height: 48px; }
+  .nm-typed { font-size: 30px; }
+}
+
+/* a very short window (small phones in Safari): the digit prompt shrinks again so it stays inside the slip */
+@media (max-height: 600px) {
+  .nm-prompt-digits, .nm-prompt-digits.is-xl { font-size: 40px; }
+  .nm-prompt-digits.is-m { font-size: 36px; }
+  .nm-prompt-digits.is-s, .nm-prompt-digits.is-xs { font-size: 32px; }
+}

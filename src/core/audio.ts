@@ -158,3 +158,62 @@ export function sfx(name: SfxName, save: Save): void {
     }
   } catch { /* silent */ }
 }
+
+/** What this device reports about sound, for the Settings test button. */
+export function audioStatus(): string {
+  const s = synth();
+  let voices = 0;
+  try { voices = s ? Array.from(s.getVoices() ?? []).length : 0; } catch { /* ignore */ }
+  refreshVoice();
+  const nav = globalThis.navigator as (Navigator & { standalone?: boolean }) | undefined;
+  return [
+    `speech ${s ? 'yes' : 'no'}`,
+    `voices ${voices}`,
+    `chinese ${voice ? `${voice.name} (${voice.lang})` : 'none'}`,
+    `beeps ${ctx ? ctx.state : 'none'}`,
+    `app ${nav?.standalone ? 'home-screen' : 'browser'}`,
+  ].join(' · ');
+}
+
+/**
+ * Call inside a tap. Plays a beep and speaks 你好 even when no Chinese voice was found,
+ * and reports what the speech engine did through `report`.
+ */
+export function testSound(report: (line: string) => void): void {
+  initAudio();
+  try {
+    if (ctx) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = 660;
+      const t0 = ctx.currentTime;
+      gain.gain.setValueAtTime(0.2, t0);
+      gain.gain.setValueAtTime(0.2, t0 + 0.2);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.25);   // fade out: a hard stop clicks
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.27);
+    }
+  } catch { /* ignore */ }
+  const s = synth();
+  if (!s || typeof SpeechSynthesisUtterance === 'undefined') { report('voice: not supported'); return; }
+  try {
+    const u = new SpeechSynthesisUtterance('你好');
+    u.lang = 'zh-CN';
+    u.rate = 0.8;
+    if (voice) u.voice = voice;
+    u.onstart = () => report('voice: started');
+    u.onend = () => report('voice: finished');
+    u.onerror = e => report(`voice: error ${(e as SpeechSynthesisErrorEvent).error ?? ''}`);
+    report('voice: asked');
+    // cancel() straight before speak() in the same tick can swallow the new utterance on iOS:
+    // cancel only when something is playing, and then speak a moment later
+    if (s.speaking || s.pending) {
+      s.cancel();
+      setTimeout(() => { try { s.speak(u); } catch (e) { report(`voice: failed ${String(e)}`); } }, 80);
+    } else {
+      s.speak(u);
+    }
+  } catch (e) { report(`voice: failed ${String(e)}`); }
+}

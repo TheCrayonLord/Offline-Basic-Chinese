@@ -21,6 +21,7 @@ export function newSave(): Save {
     },
     journey: { stage: 1, stars: [] },
     fallingBest: 0,
+    numbers: { level: 1, best: [0, 0, 0, 0, 0, 0] },
     settings: { sound: true, pinyin: 'mistake' },
   };
 }
