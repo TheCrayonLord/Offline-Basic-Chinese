@@ -103,7 +103,7 @@ export function matches(v: Value, typed: string): boolean {
   switch (v.type) {
     case 'int': return /^\d+$/.test(t) && Number(t) === v.n;
     case 'price': {
-      const m = /^(\d*)(?:\.(\d)0*)?$/.exec(t);
+      const m = /^(\d*)(?:\.(?:(\d)0*)?)?$/.exec(t);
       if (!m || (m[1] === '' && m[2] === undefined)) return false;
       return Number(m[1] || '0') * 10 + Number(m[2] ?? '0') === v.jiao;
     }
@@ -126,8 +126,10 @@ interface Want { zero?: boolean; rounded?: boolean; type?: 'price' | 'time' }
 /** Share of level 3 and 4 numbers that are made to contain a zero (others may by chance). */
 const ZERO_SHARE = 0.3;
 
-/** `n` with at least one of its places after the first set to 0 (305, 350, 300). */
+/** `n` with a zero in it: 305 for three digits, any place after the first for longer ones. */
 function withZero(n: number, rng: Rng): number {
+  // three digits: always X0Y, the only shape that needs 零 (350 and 300 do not)
+  if (n < 1000) return Math.floor(n / 100) * 100 + (n % 10 || randInt(1, 9, rng));
   const s = Array.from(String(n));
   const sure = randInt(1, s.length - 1, rng);
   for (let i = 1; i < s.length; i++) if (i === sure || rng() < 0.5) s[i] = '0';

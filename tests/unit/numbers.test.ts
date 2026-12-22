@@ -417,3 +417,18 @@ describe('applyRound', () => {
     expect({ ...s, numbers: copy.numbers }).toEqual(copy);
   });
 });
+
+describe('review fixes', () => {
+  test('a whole price typed with a trailing dot is right', () => {
+    expect(matches({ type: 'price', jiao: 30 }, '3.')).toBe(true);
+    expect(matches({ type: 'price', jiao: 35 }, '3.')).toBe(false);
+    expect(matches({ type: 'price', jiao: 30 }, '.')).toBe(false);
+  });
+  test('every level 3 round has at least three numbers read with 零', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const r = startRound(3, mulberry32(seed), true);
+      const all = [r.current!, ...r.queue];
+      expect(all.filter(q => q.reading.hanzi.includes('零')).length, String(seed)).toBeGreaterThanOrEqual(3);
+    }
+  });
+});

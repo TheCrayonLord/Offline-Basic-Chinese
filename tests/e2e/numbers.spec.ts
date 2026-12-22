@@ -366,3 +366,14 @@ test('leaving in the middle of a question stops its timer', async ({ page }) => 
   // nothing was recorded for the abandoned rounds
   expect((await readSave(page)).numbers).toEqual({ level: 1, best: [0, 0, 0, 0, 0, 0] });
 });
+
+test('after a pass the summary button goes on to the next level', async ({ page }) => {
+  await page.goto('/Offline-Basic-Chinese/?test=1');
+  await openLevels(page);
+  await startLevel(page, 1);
+  await playRound(page);
+  await expect(page.getByTestId('summary-again')).toHaveText(/Next level/);
+  await page.getByTestId('summary-again').click();
+  await expect(page.locator('.topbar-title')).toHaveText('Level 2');
+  await expect(page.getByTestId('numbers-progress')).toHaveText('1 / 10');
+});

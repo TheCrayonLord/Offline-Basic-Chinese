@@ -41,7 +41,11 @@ export const numbersScreen: Screen = (root, app) => {
   const toLevels = () => {
     play?.stop();
     play = null;
-    showLevels(root, app, level => { play = playRound(root, app, level, toLevels); });
+    showLevels(root, app, start);
+  };
+  const start = (level: Level): void => {
+    play?.stop();
+    play = playRound(root, app, level, toLevels, start);
   };
   toLevels();
 
@@ -120,7 +124,7 @@ function showLevels(root: HTMLElement, app: App, start: (level: Level) => void):
 
 type Phase = 'ask' | 'right' | 'wrong';
 
-function playRound(root: HTMLElement, app: App, level: Level, toLevels: () => void): Play {
+function playRound(root: HTMLElement, app: App, level: Level, toLevels: () => void, start: (level: Level) => void): Play {
   let round = startRound(level, app.rng, listening(app.save));
   let phase: Phase = 'ask';
   let question: Question | null = null;   // the one on screen; `round.current` moves on as soon as it is answered
@@ -352,6 +356,7 @@ function playRound(root: HTMLElement, app: App, level: Level, toLevels: () => vo
     const passed = round.firstTry >= PASS_MARK;
     const best = app.save.numbers.best[level - 1] ?? round.firstTry;
     if (passed) sfx('win', app.save);
+    const goNext = passed && level < 6;
     const lines: (string | Node)[] = [];
     if (passed) lines.push(`${round.firstTry} / ${ROUND_SIZE} right first time`);
     lines.push(`Best ${best} / ${ROUND_SIZE}`);
@@ -369,8 +374,10 @@ function playRound(root: HTMLElement, app: App, level: Level, toLevels: () => vo
       title: passed ? `Level ${level} passed` : `Level ${level}: ${round.firstTry} / ${ROUND_SIZE}`,
       lines,
       missed: [],
+      againLabel: goNext ? 'Next level' : undefined,
       onAgain: () => {
         if (stopped) return;
+        if (goNext) { start((level + 1) as Level); return; }
         round = startRound(level, app.rng, listening(app.save));
         opened = false;
         showQuestion();
