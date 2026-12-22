@@ -377,3 +377,17 @@ test('after a pass the summary button goes on to the next level', async ({ page 
   await expect(page.locator('.topbar-title')).toHaveText('Level 2');
   await expect(page.getByTestId('numbers-progress')).toHaveText('1 / 10');
 });
+
+test('a second tap in the same place does not dismiss the correction', async ({ page }) => {
+  await page.goto('/Offline-Basic-Chinese/?test=1');
+  await openLevels(page);
+  await startLevel(page, 1);
+  await answer(page, false);
+  const next = page.getByTestId('numbers-next');
+  await expect(next).toBeDisabled();
+  await next.click({ force: true });
+  await expect(page.getByTestId('numbers-feedback')).toBeVisible();
+  await expect(next).toBeEnabled();
+  await next.click();
+  await expect(page.getByTestId('numbers-progress')).toHaveText('2 / 11');
+});

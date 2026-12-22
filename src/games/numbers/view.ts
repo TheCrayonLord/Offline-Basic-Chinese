@@ -122,7 +122,9 @@ function showLevels(root: HTMLElement, app: App, start: (level: Level) => void):
 
 // ---------- a round ----------
 
-type Phase = 'ask' | 'right' | 'wrong';
+type Phase = 'ask' | 'right' | 'wrong' | 'done';
+/** New buttons ignore taps this long, so a tap aimed at the keypad cannot dismiss what just appeared under it. */
+const GUARD_MS = 450;
 
 function playRound(root: HTMLElement, app: App, level: Level, toLevels: () => void, start: (level: Level) => void): Play {
   let round = startRound(level, app.rng, listening(app.save));
@@ -154,10 +156,18 @@ function playRound(root: HTMLElement, app: App, level: Level, toLevels: () => vo
     left = Math.max(1, left - (app.now() - startedAt));
     barEl?.classList.add('is-paused');
   };
+  let guard = 0;
   const clearTimers = () => {
     window.clearTimeout(limit);
     window.clearTimeout(advance);
-    limit = 0; advance = 0;
+    window.clearTimeout(guard);
+    limit = 0; advance = 0; guard = 0;
+  };
+  /** Disables freshly shown buttons for a moment (see GUARD_MS). */
+  const holdOff = (buttons: HTMLButtonElement[]) => {
+    for (const b of buttons) b.disabled = true;
+    window.clearTimeout(guard);
+    guard = window.setTimeout(() => { guard = 0; for (const b of buttons) b.disabled = false; }, GUARD_MS);
   };
 
   // the question's time does not run while the app is in the background
@@ -240,6 +250,7 @@ function playRound(root: HTMLElement, app: App, level: Level, toLevels: () => vo
     const q = question;
     const nextBtn = h('button', { class: 'btn btn-primary nm-next', 'data-testid': 'numbers-next' }, round.done ? 'Finish' : 'Next');
     nextBtn.addEventListener('click', next);
+    holdOff([nextBtn]);
     const actions = h('div', { class: 'nm-feedback-actions' });
     if (listening(app.save)) {
       const hear = h('button', { class: 'btn-icon', 'data-testid': 'numbers-feedback-hear', 'aria-label': 'Hear it again' }, svg(art('speaker', 30)));
@@ -257,7 +268,7 @@ function playRound(root: HTMLElement, app: App, level: Level, toLevels: () => vo
   }
 
   function next(): void {
-    if (stopped || phase === 'ask') return;
+    if (stopped || phase === 'ask' || phase === 'done' || guard) return;
     clearTimers();
     if (round.done) finish(); else showQuestion();
   }
@@ -351,6 +362,7 @@ function playRound(root: HTMLElement, app: App, level: Level, toLevels: () => vo
 
   function finish(): void {
     clearTimers();
+    phase = 'done';
     question = null;
     main = null; typedEl = null; okKey = null; barEl = null; answerSlot = null;
     const passed = round.firstTry >= PASS_MARK;
@@ -384,6 +396,7 @@ function playRound(root: HTMLElement, app: App, level: Level, toLevels: () => vo
       },
       onMenu: () => app.go('menu'),
     });
+    holdOff(Array.from(root.querySelectorAll<HTMLButtonElement>('[data-testid="summary-again"], [data-testid="summary-menu"]')));
   }
 
   showQuestion();
