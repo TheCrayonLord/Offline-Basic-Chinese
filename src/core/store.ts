@@ -49,6 +49,16 @@ export function load(): Save {
   save.openSets = [...new Set([1, 2, 3, ...sets])];
   const stage = save.journey.stage;
   save.journey.stage = Number.isInteger(stage) ? Math.min(12, Math.max(1, stage)) : 1;
+  // numbers: read from the raw value, so one bad score does not throw the other five away
+  const numbers = isObj(rest.numbers) ? rest.numbers : {};
+  const open = numbers.level;
+  save.numbers = {
+    level: typeof open === 'number' && Number.isInteger(open) ? Math.min(6, Math.max(1, open)) : 1,
+    best: fresh.numbers.best.map((_, i) => {
+      const b = Array.isArray(numbers.best) ? numbers.best[i] : undefined;
+      return typeof b === 'number' && Number.isInteger(b) ? Math.min(10, Math.max(0, b)) : 0;
+    }),
+  };
   if (!['always', 'mistake', 'never'].includes(save.settings.pinyin)) save.settings.pinyin = 'mistake';
   save.words = isObj(words)
     ? (Object.fromEntries(Object.entries(words).filter(([, v]) => validWordState(v))) as Save['words'])
