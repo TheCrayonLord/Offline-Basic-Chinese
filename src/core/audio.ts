@@ -186,17 +186,19 @@ export function testSound(report: (line: string) => void): void {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.frequency.value = 660;
-      gain.gain.value = 0.2;
+      const t0 = ctx.currentTime;
+      gain.gain.setValueAtTime(0.2, t0);
+      gain.gain.setValueAtTime(0.2, t0 + 0.2);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.25);   // fade out: a hard stop clicks
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.25);
+      osc.start(t0);
+      osc.stop(t0 + 0.27);
     }
   } catch { /* ignore */ }
   const s = synth();
   if (!s || typeof SpeechSynthesisUtterance === 'undefined') { report('voice: not supported'); return; }
   try {
-    s.cancel();
     const u = new SpeechSynthesisUtterance('你好');
     u.lang = 'zh-CN';
     u.rate = 0.8;
@@ -205,6 +207,13 @@ export function testSound(report: (line: string) => void): void {
     u.onend = () => report('voice: finished');
     u.onerror = e => report(`voice: error ${(e as SpeechSynthesisErrorEvent).error ?? ''}`);
     report('voice: asked');
-    s.speak(u);
+    // cancel() straight before speak() in the same tick can swallow the new utterance on iOS:
+    // cancel only when something is playing, and then speak a moment later
+    if (s.speaking || s.pending) {
+      s.cancel();
+      setTimeout(() => { try { s.speak(u); } catch (e) { report(`voice: failed ${String(e)}`); } }, 80);
+    } else {
+      s.speak(u);
+    }
   } catch (e) { report(`voice: failed ${String(e)}`); }
 }

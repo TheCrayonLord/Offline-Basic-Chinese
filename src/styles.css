@@ -1250,7 +1250,18 @@ button { font: inherit; color: inherit; }
   .nm-prompt-hanzi.is-l { font-size: 46px; }
   .nm-prompt-hanzi.is-m { font-size: 38px; }
   .nm-prompt-hanzi.is-s { font-size: 31px; }
+  .nm-prompt-digits { font-size: 50px; }
+  .nm-prompt-digits.is-xl { font-size: 60px; }
+  .nm-prompt-digits.is-m { font-size: 44px; }
+  .nm-prompt-digits.is-s, .nm-prompt-digits.is-xs { font-size: 38px; }
   .nm-hear { min-height: 68px; }
   .nm-display { height: 48px; }
   .nm-typed { font-size: 30px; }
+}
+
+/* a very short window (small phones in Safari): the digit prompt shrinks again so it stays inside the slip */
+@media (max-height: 600px) {
+  .nm-prompt-digits, .nm-prompt-digits.is-xl { font-size: 40px; }
+  .nm-prompt-digits.is-m { font-size: 36px; }
+  .nm-prompt-digits.is-s, .nm-prompt-digits.is-xs { font-size: 32px; }
 }

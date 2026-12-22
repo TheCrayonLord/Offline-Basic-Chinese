@@ -20,6 +20,9 @@ const PINYIN: { value: Save['settings']['pinyin']; label: string }[] = [
 export const settingsScreen: Screen = (root, app) => {
   const screen = h('main', { class: 'screen screen-settings', 'data-testid': 'settings-screen' });
 
+  // made once: a re-render (toggling a setting) must not lose a test result that is still arriving
+  const status = h('p', { class: 'setting-hint', 'data-testid': 'sound-status' });
+
   const render = () => {
     const { settings } = app.save;
     const hint = soundHint(app.save);
@@ -31,7 +34,6 @@ export const settingsScreen: Screen = (root, app) => {
       render();
     });
 
-    const status = h('p', { class: 'setting-hint', 'data-testid': 'sound-status' });
     const test = h('button', { class: 'btn btn-paper', 'data-testid': 'sound-test' }, 'Test sound');
     test.addEventListener('click', () => {
       testSound(line => { status.textContent = `${audioStatus()} · ${line}`; });

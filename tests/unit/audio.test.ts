@@ -186,3 +186,25 @@ describe('audio', () => {
     expect(soundHint(newSave())).toMatch(/^No Chinese voice found on this device: tone practice is skipped\. See Settings > Accessibility > Spoken Content > Voices\.$/);
   });
 });
+
+describe('testSound', () => {
+  test('does not cancel when nothing is playing, and waits after a cancel when something is', async () => {
+    const { testSound } = await import('../../src/core/audio');
+    const calls: string[] = [];
+    const fake = { speaking: false, pending: false, getVoices: () => [], addEventListener() {},
+      cancel: () => { calls.push('cancel'); }, speak: () => { calls.push('speak'); } };
+    vi.stubGlobal('speechSynthesis', fake);
+    vi.stubGlobal('SpeechSynthesisUtterance', class { lang = ''; rate = 1; voice = null; onstart = null; onend = null; onerror = null; constructor(public text: string) {} });
+    vi.useFakeTimers();
+    try {
+      testSound(() => {});
+      expect(calls).toEqual(['speak']);
+      calls.length = 0;
+      fake.speaking = true;
+      testSound(() => {});
+      expect(calls).toEqual(['cancel']);
+      vi.advanceTimersByTime(100);
+      expect(calls).toEqual(['cancel', 'speak']);
+    } finally { vi.useRealTimers(); vi.unstubAllGlobals(); }
+  });
+});

@@ -199,3 +199,24 @@ test('test sound button reports what the device says', async ({ page }) => {
   await expect(page.getByTestId('sound-status')).toContainText('voice:');
   await expect(page.getByTestId('sound-status')).toContainText('beeps');
 });
+
+test('a test sound result still shows after a setting is changed mid-test', async ({ page }) => {
+  await page.addInitScript(() => {
+    // a speech engine that only reports back when told to
+    const w = window as unknown as { __utter?: SpeechSynthesisUtterance };
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+      speaking: false, pending: false, getVoices: () => [], cancel() {}, addEventListener() {},
+      speak(u: SpeechSynthesisUtterance) { w.__utter = u; },
+    } });
+  });
+  await page.goto('/Offline-Basic-Chinese/');
+  await page.getByTestId('open-settings').click();
+  await page.getByTestId('sound-test').click();
+  await expect(page.getByTestId('sound-status')).toContainText('voice: asked');
+  await page.getByTestId('pinyin-always').click();
+  await page.evaluate(() => {
+    const u = (window as unknown as { __utter: SpeechSynthesisUtterance }).__utter;
+    u.onend?.(new Event('end') as SpeechSynthesisEvent);
+  });
+  await expect(page.getByTestId('sound-status')).toContainText('voice: finished');
+});
